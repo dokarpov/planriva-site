@@ -160,3 +160,15 @@ html,body{background:#fff;color:#1e2521}
 .savedReason{white-space:pre-wrap;overflow-wrap:anywhere}
 .caseDisclaimer{font-size:10px;color:#67736a;line-height:1.5;margin-top:18px}
 @media(max-width:700px){.caseHead{display:block}.caseStatus{display:inline-block;margin-bottom:8px}.sourcePair{grid-template-columns:1fr}.caseReview{padding:0}.caseSteps{gap:14px}.casePane{padding-top:18px}.casePrimary{min-height:44px}.caseControls .casePrimary{width:100%}}
+
+/* Validation viewport: bounded height with internal scrolling on desktop. */
+@media(min-width:901px){
+  #product .workDetail{min-height:0;max-height:min(740px,calc(100dvh - 120px));overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+  #product .caseReview{min-width:0}
+}
+@media(max-width:900px){
+  #product .workDetail{max-height:none;overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){
+  .caseReview *, .caseReview *::before,.caseReview *::after{animation:none!important;transition:none!important}
+}
