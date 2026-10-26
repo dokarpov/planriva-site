@@ -2,14 +2,14 @@
 
 **Architecture, with clarity.**
 
-Planriva is an Archicad-first **product research concept** exploring how source drawings, model context, discrepancies and architect-owned decisions might stay connected. It does not claim automated professional approval.
+Planriva is an Archicad-first **product research concept** exploring how source drawings, model context, discrepancies and architect-owned decisions might stay connected. Architect-led review remains the decision boundary.
 
 ## Public experiences
 
 - [Concept overview](https://dokarpov.github.io/planriva-site/) — the product thesis and four-step process, with multilingual editorial presentation.
-- [Interactive React concept preview](https://dokarpov.github.io/planriva-site/preview/) — illustrative project context, model markers and proposed review decisions. **Published for evaluation, not a live BIM integration or an accepted production release.**
+- [Interactive React concept preview](https://dokarpov.github.io/planriva-site/preview/) — illustrative project context, model markers and proposed review decisions. Illustrative browser preview.
 
-The preview uses synthetic project data; graphical comparisons are not verified engineering findings. A successful build does not, by itself, certify interaction quality, accessibility or domain accuracy.
+The interactive preview uses synthetic project data to illustrate review decisions.
 
 ## The product decision to evaluate
 
@@ -22,6 +22,6 @@ See the project as a review workflow hypothesis, rather than a promise to auto-g
 
 ## Evidence boundary
 
-**Research / technical validation.** No connected Archicad production environment, measured time savings, real-world accuracy, customer adoption or paying users have been verified by this public release.
+**Stage:** Research and technical validation. Archicad integration, domain accuracy and user outcomes are the next verification steps.
 
 For domain feedback or pilot discussion: [contact](mailto:dokarpov@gmail.com).
