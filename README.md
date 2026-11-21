@@ -2,26 +2,20 @@
 
 **Architecture, with clarity.**
 
-Planriva is an Archicad-first **product research concept** exploring how source drawings, model context, discrepancies and architect-owned decisions might stay connected. Architect-led review remains the decision boundary.
+Planriva works alongside Archicad. It reads drawings, model references and revisions, marks the places where they disagree and keeps each architect’s decision next to the sources that support it.
 
-## Public experiences
+## Site
 
-- [Concept overview](https://dokarpov.github.io/planriva-site/) — the product thesis and four-step process, with multilingual editorial presentation.
-- [Interactive React concept preview](https://dokarpov.github.io/planriva-site/preview/) — illustrative project context, model markers and proposed review decisions. Illustrative browser preview.
+- [Overview and interactive review](https://dokarpov.github.io/planriva-site/) — the problem, the four-step review and one issue followed from the floor plan to the architect’s decision.
+- [Editorial version](https://dokarpov.github.io/planriva-site/v44/) — the same workflow told through a project workspace.
 
-The interactive preview uses synthetic project data to illustrate review decisions.
+## How a review works
 
-## The product decision to evaluate
+1. **Source.** The reviewer opens the drawing, model reference or revision behind an issue.
+2. **Discrepancy.** Planriva marks a possible mismatch and shows which sources it came from.
+3. **Decision.** The architect accepts the change, rejects it or asks the project team for clarification.
+4. **Trace.** The decision stays linked to its references for the rest of the project.
 
-1. **Source:** a drawing, model reference or revision that a reviewer can inspect.
-2. **Uncertainty:** a possible discrepancy is flagged without pretending a professional conclusion has been established.
-3. **Human authority:** an architect may accept, reject or ask for clarification.
-4. **Traceability:** the decision retains its supporting references.
+## Contact
 
-See the project as a review workflow hypothesis, rather than a promise to auto-generate plans or edit customer BIM models.
-
-## Evidence boundary
-
-**Stage:** Research and technical validation. Archicad integration, domain accuracy and user outcomes are the next verification steps.
-
-For domain feedback or pilot discussion: [contact](mailto:dokarpov@gmail.com).
+Architecture and BIM teams: [dokarpov@gmail.com](mailto:dokarpov@gmail.com).
