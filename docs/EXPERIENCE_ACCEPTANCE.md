@@ -35,3 +35,9 @@ Brand rules: ../AGENTS.md
 2026-12-04: code diagnostics reported zero errors. Desktop canvas: 1200 × 5505. Tablet: 810 × 3074. Phone: 390 × 200 (unexpected placeholder). These measurements do not establish rendered quality or working interactions.
 
 Do not mark acceptance gates passed without the specified evidence. Do not publish until visual and interaction QA, mobile sizing, and user approval are complete.
+
+## Superseding direction — centered architectural film (4 December 2026)
+
+The preceding workbench implementation has been superseded on the Framer homepage. Retain the prior criteria as history; verify the new scroll-driven experience separately. Six scenes: design intent, structure and explicit group consolidation, source-backed property assignment, architect review, dimensioned plan, and review record. The same illustrative geometry interpolates from axonometric projection to orthographic plan. Local merge/undo, property apply/undo, review decisions, JSON and SVG export are implemented in code; actual browser execution has not been verified. No native BIM edits are performed. Source asset fidelity and architectural quality remain unaccepted.
+
+New hard gates: centered model dominates every scene; no split-screen workbench or repeated cards; no geometry substitution across scroll; manual approval cannot be triggered by scrolling; final output distinguishes source-backed, applied and unresolved states. Visual/motion review at all sizes and export validation are required. Latest diagnostics: zero errors; desktop 1200 × 6922, tablet 810 × 7340, phone 390 × 200 (still BLOCKED). Not published.
