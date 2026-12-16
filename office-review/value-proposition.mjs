@@ -1,0 +1,3 @@
+// First-screen estimate interaction is inline and independent of WebGL. Keep the existing lazy model mount.
+let started=false;const root=document.getElementById("root");function loadModel(){if(started)return;started=true;import("./homepage.mjs").catch(()=>{const s=document.getElementById("initial-status");if(s)s.textContent="Static preview · interactive model unavailable";});}
+if("IntersectionObserver" in window){const obs=new IntersectionObserver(entries=>{if(entries.some(e=>e.intersectionRatio>.02)){obs.disconnect();loadModel()}},{rootMargin:"0px",threshold:.025});obs.observe(root)}else{loadModel()}document.getElementById("pv-model").addEventListener("click",loadModel);
