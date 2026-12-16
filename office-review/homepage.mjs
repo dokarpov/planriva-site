@@ -349,14 +349,14 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
 }
 @media(max-height:650px){.prfilm-stage{gap:8px}.prfilm-story{gap:10px}.prfilm-artwork{height:min(38svh,250px);max-height:38svh}.prfilm-stage[data-scene="10"] .prfilm-artwork,.prfilm-stage[data-scene="11"] .prfilm-artwork{max-height:38svh}.prfilm-copy h1,.prfilm-copy h2{font-size:clamp(26px,7cqw,54px)}.prfilm-copy p{font-size:13px}.prfilm-evidence{margin-top:5px}.prfilm-estimate-layer{padding-top:12px}.prfilm-question-title{font-size:clamp(28px,8cqw,56px)}.prfilm-estimate-line{margin-bottom:16px}.prfilm-answer{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){.prfilm *{animation:none!important;transition:none!important}}
-.release-estimate{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,70px);align-items:start}.release-form{min-width:0}.release-form iframe{width:100%;height:1040px}.release-estimate .prfilm-question-title{margin-top:14px}.prfilm-estimate-layer{min-height:100svh;height:auto;justify-content:flex-start}@container(max-width:809px){.release-estimate{grid-template-columns:1fr;gap:18px}}
+.prfilm-head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}.prfilm-demo-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 11px;font-size:13px;font-weight:600;white-space:nowrap}.prfilm-demo-link:focus-visible{outline:2px solid #626469;outline-offset:3px}planriva-ifc-demo{display:block;scroll-margin-top:12px}.ifc-unavailable{max-width:900px;margin:0 auto;padding:32px 20px;line-height:1.5}.ifc-unavailable a{text-decoration:underline}@container(max-width:420px){.prfilm-head-actions{gap:4px}.prfilm-header .prfilm-primary{padding:8px 9px}.prfilm-demo-link{padding:8px 6px;font-size:12px}}.release-estimate{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,70px);align-items:start}.release-form{min-width:0}.release-form iframe{width:100%;height:1040px}.release-estimate .prfilm-question-title{margin-top:14px}.prfilm-estimate-layer{min-height:100svh;height:auto;justify-content:flex-start}@container(max-width:809px){.release-estimate{grid-template-columns:1fr;gap:18px}}
 
 `),
         (!test || inspect !== 12) && React.createElement("div", { ref: track, className: "prfilm-track" },
             React.createElement("div", { ref: stage, className: "prfilm-stage", "data-scene": index },
                 React.createElement("header", { className: "prfilm-header" },
                     React.createElement("a", { className: "prfilm-logo", href: "/planriva-site/" }, "planriva"),
-                    React.createElement("a", { href: mail, className: "prfilm-primary" }, "Request a demo")),
+                    React.createElement("div", { className: "prfilm-head-actions" }, React.createElement("a", { href: "#try-ifc", className: "prfilm-primary" }, "Try your IFC"), React.createElement("a", { href: "https://tally.so/r/e5AaBo", className: "prfilm-demo-link", target: "_blank", rel: "noopener noreferrer" }, "Demo"))),
                 React.createElement("div", { className: "prfilm-story" },
                     React.createElement("div", { className: "prfilm-visual" },
                         React.createElement("div", { className: "prfilm-artwork" },
@@ -402,10 +402,13 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                             " \u00B7 Scroll to explore"),
                         React.createElement("i", null,
                             React.createElement("b", { style: { width: ((index + 1) / BEATS.length * 100) + "%" } }))),
-                    React.createElement("button", { type: "button", onClick: () => index === BEATS.length - 1 ? document.getElementById("planriva-estimate")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" }) : goTo(index + 1) }, index === BEATS.length - 1 ? "Estimate savings" : "Next")))),
+                    React.createElement("button", { type: "button", onClick: () => index === BEATS.length - 1 ? document.getElementById("try-ifc")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" }) : goTo(index + 1) }, index === BEATS.length - 1 ? "Try your IFC" : "Next")))),
+        !test && React.createElement("planriva-ifc-demo", { id: "try-ifc" }, React.createElement("div", {className:"ifc-unavailable"}, React.createElement("h2",null,"Try your IFC model"), React.createElement("p",null,"Loading the browser-based IFC preflight…"), React.createElement("a",{href:"https://tally.so/r/e5AaBo"},"Request a demonstration"))),
         (!test || inspect === 12) && React.createElement("section", { className: "prfilm-estimate-layer", id: "planriva-estimate" },
             React.createElement("button", { className: "prfilm-back", type: "button", onClick: () => goTo(11) }, "Back to model"),
             React.createElement(Savings, { emailTo: contactEmail })));
 }
 import { createRoot } from "react-dom/client";
 createRoot(document.getElementById("root")).render(React.createElement(PlanrivaWebsiteFilm, null));
+
+import("./try-ifc.mjs").catch(e=>{console.warn("IFC preview could not initialize",e);const p=document.querySelector(".ifc-unavailable p");if(p)p.textContent="The IFC preview is unavailable in this browser. You can still request a demonstration."});
