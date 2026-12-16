@@ -56,16 +56,15 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
     const root = React.useRef(null), track = React.useRef(null), stage = React.useRef(null), canvas = React.useRef(null), annotation = React.useRef(null), leader = React.useRef(null), dims = React.useRef(null), target = React.useRef(initial), live = React.useRef(initial), [p, P] = React.useState(initial), [status, S] = React.useState("loading"), [retry, R] = React.useState(0), [reduced, RM] = React.useState(false), [data, D] = React.useState(null);
     const [fatal, F] = React.useState(""), [pickedInfo, PI] = React.useState("");
     const [journal,setJournal]=React.useState({});
+    const modelReady=React.useRef(false), chapter=React.useRef(nearest(initial));
+    const showChapter=React.useCallback(q=>{const idx=nearest(q);if(chapter.current!==idx){chapter.current=idx;P(q);PI("");}},[]);
+    const sampleDecisions={"fire-doors":"Clarification requested","stair-walls":"Clarification requested","door-reference":"Reference proposal accepted — illustrative"};
     const record=(id,decision)=>setJournal(old=>({...old,[id]:{decision,time:new Date().toISOString()}}));
-    const downloadJournal=()=>{const rows=[["issue","property","source_guids","decision","recorded_at"],...DH.issues.filter(i=>journal[i.id]).map(i=>[i.id,i.property,i.focus.join(" "),journal[i.id].decision,journal[i.id].time])];const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="planriva-example-decision-journal.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);};
+    const downloadJournal=(sample=false)=>{const items=sample?sampleDecisions:journal;const rows=[["mode","issue","property","source_guids","decision","recorded_at"],...DH.issues.filter(i=>items[i.id]).map(i=>[sample?"illustrative walkthrough":"session decision",i.id,i.property,i.focus.join(" "),sample?items[i.id]:items[i.id].decision,sample?"":items[i.id].time])];const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=sample?"planriva-illustrative-review-journal.csv":"planriva-session-review-journal.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);};
     const inspection = React.useRef({ turn: 0, version: 0 });
     React.useEffect(() => { const m = window.matchMedia("(prefers-reduced-motion: reduce)"); const upd = () => RM(m.matches && !staticRenderer); upd(); m.addEventListener("change", upd); return () => m.removeEventListener("change", upd); }, [staticRenderer]);
-    const [estimate, SE] = React.useState(inspect === 12), progress = React.useRef(inspect === 12 ? 1.12 : initial), inEstimate = React.useRef(inspect === 12), [hint, H] = React.useState(true);
-    const advance = React.useCallback((next) => { const q = clamp(next); const before = nearest(progress.current); progress.current=q; target.current=q; if(stage.current)stage.current.style.setProperty("--story-progress",String(q)); P(prev=>nearest(prev)===nearest(q)?prev:q); if (before !== nearest(q)) {
-        PI("");
-        inspection.current.version++;
-    } if (q > .015)
-        H(false); }, []);
+    const [estimate, SE] = React.useState(inspect === BEATS.length), progress = React.useRef(inspect === BEATS.length ? 1.12 : initial), inEstimate = React.useRef(inspect === BEATS.length), [hint, H] = React.useState(true);
+    const advance=React.useCallback(next=>{const q=clamp(next);progress.current=q;target.current=q;if(!modelReady.current){if(stage.current)stage.current.style.setProperty("--story-progress",String(q));showChapter(q);}},[showChapter]);
     const goTo = React.useCallback((idx) => { const t = track.current, s = stage.current; if (!t || !s)
         return; const d = Math.max(0, t.getBoundingClientRect().height - s.getBoundingClientRect().height), delta = t.getBoundingClientRect().top + BEATS[Math.min(BEATS.length - 1, Math.max(0, idx))].p * d; let parent = t.parentElement; while (parent && parent !== document.body) {
         const style = window.getComputedStyle(parent);
@@ -80,9 +79,9 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
         progress.current = initial;
         target.current = initial;
         live.current = initial;
-        P(initial);
-        inEstimate.current = inspect === 12;
-        SE(inspect === 12);
+        chapter.current=nearest(initial);P(initial);
+        inEstimate.current = inspect === BEATS.length;
+        SE(inspect === BEATS.length);
     } }, [test, initial, inspect]);
     React.useEffect(() => { if (test || staticRenderer || !track.current)
         return; let raf = 0; const sync = () => { raf = 0; const t = track.current, s = stage.current; if (!t || !s)
@@ -98,7 +97,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
     React.useEffect(() => {
         let disposed = false, frame = 0, cleanup = () => { }, timer = 0;
         const loadAbort=new AbortController();
-        S("loading");
+        modelReady.current=false;S("loading");
         F("");
         D(null);
         const boot = async () => {
@@ -165,7 +164,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                     rec.box.union(box);
                     const home = isContext ? contextMat : baseMat(name, o.material);
                     o.material = home;
-                    const part={mesh:o,guid,name,home,box,isContext,originalPosition:o.position.clone(),floor:0,localY:o.parent.worldToLocal(new T.Vector3(0,1,0)).sub(o.parent.worldToLocal(new T.Vector3(0,0,0)))};
+                    const part={mesh:o,guid,name,home,box,isContext,originalPosition:o.position.clone(),sourceMatrix:o.matrixWorld.clone(),floor:0,localY:o.parent.worldToLocal(new T.Vector3(0,1,0)).sub(o.parent.worldToLocal(new T.Vector3(0,0,0)))};
                     records.push(part);
                     rec.parts.push(part);
 
@@ -202,7 +201,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                 const cross={...whole,az:0,el:.04,section:center.z,w:size.x*1.15,h:size.y*1.5};
                 const cams=[whole,open,levels,plan,cross,view("fire-doors",-.35,.82,2.5),view("fire-doors",.38,.72,2.5),view("stair-walls",-.32,.91,2.3),view("door-reference",.52,.62,3.8),view("door-reference",.3,.95,3.4),view("door-reference",.3,.82,3.4),{...whole,az:.18,el:.48,w:fit(.18)*1.18},whole];
                 const keys=BEATS.map(b=>b.issue),mix=(a,b,t)=>a+(b-a)*t;
-                let w = 0, h = 0, last = -1, applied = -1, current = target.current;
+                let w=0,h=0,last=-1,applied=-1,current=target.current,lastExplosion=NaN;
                 const resize = () => { w = host.clientWidth; h = host.clientHeight; renderer.setSize(Math.max(1, w), Math.max(1, h), false); last = -1; };
                 const ro = new ResizeObserver(resize);
                 ro.observe(host);
@@ -231,7 +230,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                     current = reduced ? g : current + (g - current) * .13;
                     if (Math.abs(g - current) < .0006)
                         current = g;
-                    live.current = current;
+                    live.current=current;if(stage.current)stage.current.style.setProperty("--story-progress",String(current));showChapter(current);
                     if (w > 1 && h > 1 && current !== last) {
                         let j = 0;
                         while (j < cams.length - 2 && current > BEATS[j + 1].p)
@@ -260,7 +259,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                          lower.constant = -c.low;
                          sectionPlane.constant=c.section;
                          const exploding=Math.abs(c.ex)>.001;
-                         for(const r of records){const shift=(r.floor-(DH.storeys.length-1)/2)*c.ex;r.mesh.position.copy(r.originalPosition).addScaledVector(r.localY,shift);}
+                         if(lastExplosion!==c.ex){for(const r of records){const shift=(r.floor-(DH.storeys.length-1)/2)*c.ex;r.mesh.position.copy(r.originalPosition).addScaledVector(r.localY,shift);}lastExplosion=c.ex;}
                          edges.visible=!exploding;levelLines.forEach((l,i)=>{l.position.y=(i-(DH.storeys.length-1)/2)*c.ex;l.visible=exploding;});
                         paint(idx);
                         cutLines.visible = idx === 3 && Math.abs(c.cut - planY) < .025;
@@ -297,7 +296,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                 cleanup = () => { ro.disconnect(); renderer.domElement.removeEventListener("pointerdown", press); renderer.domElement.removeEventListener("pointerup", release); scene.traverse((o) => o.geometry?.dispose()); [...palette.values(), muted, focusMat, relatedMat, glassMat, contextMat, lineMat, cutLines.material].forEach(m => m.dispose()); renderer.dispose(); renderer.domElement.remove(); };
                 D({ count: DH.elements, group: DH.issues[0].focus.length, dim: "6 doors", selection: "DigitalHub", width: (size.x * 1000).toFixed(0), depth: (size.z * 1000).toFixed(0), glazing: 0 });
                 clearTimeout(timer);
-                render();
+                modelReady.current=true;render();
                 S("ready");
                 // The exact same source geometry is visible before expensive linework is built.
                 await nextPaint();
@@ -308,7 +307,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                     const buildDetail=()=>{if (!isContext && box.getSize(new T.Vector3()).length() < 100) {
                         const edges = new T.EdgesGeometry(o.geometry, 38), a = edges.attributes.position;
                         for (let i = 0; i < a.count; i++) {
-                            tmp.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld);
+                            tmp.fromBufferAttribute(a, i).applyMatrix4(part.sourceMatrix);
                             edgePos.push(tmp.x, tmp.y, tmp.z);floorEdgePositions[part.floor].push(tmp.x,tmp.y,tmp.z);
                         }
                         edges.dispose();
@@ -316,7 +315,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                         const pos = o.geometry.attributes.position, ix = o.geometry.index, verts = [new T.Vector3(), new T.Vector3(), new T.Vector3()], count = ix ? ix.count : pos.count;
                         for (let k = 0; k < count; k += 3) {
                             for (let j = 0; j < 3; j++)
-                                verts[j].fromBufferAttribute(pos, ix ? ix.getX(k + j) : k + j).applyMatrix4(o.matrixWorld);
+                                verts[j].fromBufferAttribute(pos, ix ? ix.getX(k + j) : k + j).applyMatrix4(part.sourceMatrix);
                             let pts = [];
                             for (let j = 0; j < 3; j++) {
                                 const a = verts[j], b = verts[(j + 1) % 3];
@@ -341,7 +340,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                 if (!disposed) {
                     clearTimeout(timer);
                     cleanup();
-                    S("error");
+                    modelReady.current=false;S("error");
                     F("DigitalHub could not load: " + String(e).slice(0, 160));
                 }
             }
@@ -351,9 +350,10 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
             F("The interactive model is taking longer to load. The static preview remains available.");
         } }, 25000);
         boot();
-        return () => { disposed = true; loadAbort.abort(); clearTimeout(timer); cancelAnimationFrame(frame); cleanup(); };
+        return () => { modelReady.current=false;disposed = true; loadAbort.abort(); clearTimeout(timer); cancelAnimationFrame(frame); cleanup(); };
     }, [staticRenderer, modelFile, retry, reduced, test]);
     const index=nearest(p),beat=BEATS[index],issue=DH.issues.find(i=>i.id===beat.issue),selectedDecision=issue&&journal[issue.id],count=Object.keys(journal).length,mail = "mailto:" + contactEmail + "?subject=" + encodeURIComponent("Planriva demo"), fallback = status !== "ready";
+    React.useEffect(()=>{const rail=stage.current?.querySelector(".prfilm-chapters"),active=rail?.querySelector("[aria-current=step]");if(rail&&active&&rail.scrollWidth>rail.clientWidth){rail.scrollTo({left:Math.max(0,active.offsetLeft+active.offsetWidth/2-rail.clientWidth/2),behavior:reduced?"auto":"smooth"});}},[index,reduced]);
     return React.createElement("div", { ref: root, className: "prfilm", "data-inspect": test, style: { ...style, width: "100%" }, "aria-label": "Planriva architectural experience" },
         React.createElement("style", null, `
 .prfilm{--ink:#202124;--muted:#626469;--paper:#f7f7f8;--accent:#c34b42;background:var(--paper);color:var(--ink);font-family:Manrope,-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-size:15px;line-height:1.45;container-type:inline-size;width:100%;min-width:0}
@@ -413,9 +413,11 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
 .prfilm-stage{--story-progress:0}.prfilm-story{gap:10px}.prfilm-copy-row{grid-template-columns:minmax(0,1fr) minmax(245px,32%);align-items:start;gap:22px}.prfilm-copy h1,.prfilm-copy h2{font-size:clamp(28px,3.6cqw,52px)}.prfilm-copy p{margin-top:5px}.prfilm-reveal>span,.prfilm-copy p{animation:none}
 .prfilm-inspector{min-width:0;display:grid;gap:5px;border-left:1px solid #d5d5d8;padding-left:14px;font-size:12px;line-height:1.35}.prfilm-inspector strong{font-size:13px;font-weight:650}.prfilm-inspector small{color:var(--muted);overflow-wrap:anywhere}.prfilm-inspector .issue-status{color:var(--accent);font-weight:600}.prfilm-inspector .decision-status{color:var(--ink);font-weight:600}.prfilm-decisions{display:flex;flex-wrap:wrap;gap:5px}.prfilm-decisions button,.prfilm-inspector button{border:1px solid #c5c5c8;border-radius:6px;min-height:44px;padding:5px 9px;font-size:11px;text-align:left}.prfilm-decisions button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}.prfilm-inspector button:disabled{opacity:.5;cursor:default}.prfilm-nav{display:flex;flex-direction:column;align-items:stretch;gap:4px}.prfilm-chapters{display:flex;gap:0;justify-content:space-between;align-items:center;min-width:0}.prfilm-chapters button{font-size:11px;padding:0 6px;min-height:44px;border-radius:0;color:var(--muted);background:transparent!important;flex:0 1 auto;white-space:nowrap}.prfilm-chapters button[aria-current=step]{color:var(--ink);font-weight:650;text-decoration:underline;text-underline-offset:4px}.prfilm-progress{text-align:left;display:flex;align-items:center;gap:10px}.prfilm-progress i{flex:1}.prfilm-progress i b{width:calc(var(--story-progress)*100%);transition:none}.prfilm-progress span{white-space:nowrap}.prfilm-export-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.prfilm-export-actions .prfilm-primary{white-space:normal}.prfilm-model-note{z-index:3}
 @media(max-width:809px){.prfilm-stage{padding:10px 12px max(10px,env(safe-area-inset-bottom));gap:7px}.prfilm-story{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:visible;gap:8px}.prfilm-visual{display:flex;min-height:0;flex:1}.prfilm-artwork,.prfilm-stage[data-scene="10"] .prfilm-artwork,.prfilm-stage[data-scene="11"] .prfilm-artwork{flex:1 1 auto;height:auto;max-height:none;min-height:0;aspect-ratio:auto}.prfilm-copy-row{display:grid;grid-template-columns:1fr;gap:7px}.prfilm-copy h1,.prfilm-copy h2{font-size:clamp(23px,6.6cqw,35px);line-height:1.08}.prfilm-copy p{font-size:12px;line-height:1.35;margin-top:3px}.prfilm-inspector{border-left:0;border-top:1px solid #d5d5d8;padding:5px 0 0;gap:3px;font-size:11px}.prfilm-inspector strong{font-size:12px}.prfilm-inspector small{font-size:10px}.prfilm-decisions button,.prfilm-inspector button{font-size:11px;min-height:44px}.prfilm-chapters{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:8px}.prfilm-chapters button{min-height:44px;font-size:11px;flex-shrink:0}.prfilm-progress{font-size:10px}.prfilm-evidence{margin-top:0}.prfilm-record{font-size:10px}}
-@media(max-height:550px){.prfilm-copy h1,.prfilm-copy h2{font-size:clamp(21px,5cqw,34px)}.prfilm-stage{gap:4px}.prfilm-story{gap:4px}.prfilm-inspector{gap:2px}.prfilm-copy p{font-size:11px}}
+.prfilm-example{display:grid;gap:2px;background:#ededee;border-radius:6px;padding:6px 9px}.prfilm-example b{font-size:11px;font-weight:650}.prfilm-example span{font-size:12px}.prfilm-chapters{position:relative}
+@media(min-width:810px){.prfilm-artwork,.prfilm-stage[data-scene="10"] .prfilm-artwork,.prfilm-stage[data-scene="11"] .prfilm-artwork{height:auto;max-height:none;aspect-ratio:auto}}
+@media(max-height:550px){.prfilm-copy h1,.prfilm-copy h2{font-size:clamp(21px,5cqw,34px)}.prfilm-stage{gap:4px}.prfilm-story{gap:4px}.prfilm-inspector{gap:2px}.prfilm-copy p{font-size:11px}.prfilm-example{padding:3px 6px}}
 `),
-        (!test || inspect !== 12) && React.createElement("div", { ref: track, className: "prfilm-track" },
+        (!test || inspect !== BEATS.length) && React.createElement("div", { ref: track, className: "prfilm-track" },
             React.createElement("div", { ref: stage, className: "prfilm-stage", "data-scene": index },
                 React.createElement("header", { className: "prfilm-header" },
                     React.createElement("a", { className: "prfilm-logo", href: "/planriva-site/" }, "planriva"),
@@ -425,7 +427,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                         React.createElement("div", { className: "prfilm-artwork" },
                             ["plan","section"].includes(beat.mode) && React.createElement("div",{className:"prfilm-plan-caption"},React.createElement("strong",null,beat.mode==="plan"?"Floor plan":"Section"),React.createElement("span",null,"Source-derived reference")),
                             React.createElement("div", { className: "prfilm-viewport" },
-                                fallback && React.createElement("div", { className: "prfilm-loading", role: "status" }, React.createElement("img",{className:"prfilm-preview",src:PREVIEW_URL,alt:"DigitalHub reference model preview",width:960,height:600,fetchPriority:"high"}),React.createElement("span",{className:"prfilm-loading-caption"},status==="error"?"Static preview · interactive model unavailable":"Static preview · preparing interactive model")),
+                                fallback && React.createElement("div", { className: "prfilm-loading", role: "status" }, React.createElement("img",{className:"prfilm-preview",src:PREVIEW_URL,alt:"DigitalHub reference model preview",width:960,height:600,fetchPriority:"high"}),React.createElement("span",{className:"prfilm-loading-caption"},status==="error"?"Static preview · interactive model unavailable; scroll to read the walkthrough":"Static preview · preparing interactive model")),
                                 React.createElement("div", { ref: canvas, className: "prfilm-canvas", "data-ready": status === "ready" },
                                     React.createElement("svg", { className: "prfilm-annotations", "aria-hidden": "true" },
                                         React.createElement("path", { ref: leader, fill: "none", stroke: "#626469", strokeWidth: "1", opacity: "0" }),
@@ -449,11 +451,14 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                             beat.mode==="verify"&&React.createElement("small",null,"No revised file checked here. Source finding remains open."),
                             selectedDecision&&React.createElement("span",{className:"decision-status"},"Session: "+selectedDecision.decision),
                             beat.mode==="decision"&&React.createElement("div",{className:"prfilm-decisions"},...(issue.id==="door-reference"?["Accept proposal","Clarify","Dismiss"]:["Clarify","Dismiss"]).map(d=>React.createElement("button",{key:d,type:"button","aria-pressed":selectedDecision?.decision===d,onClick:()=>record(issue.id,d)},d))),
+                            (beat.mode==="decision"||beat.mode==="finding"&&issue.id==="stair-walls")&&React.createElement("div",{className:"prfilm-example"},React.createElement("b",null,"Illustrated decision"),React.createElement("span",null,sampleDecisions[issue.id])),
+                            beat.mode==="verify"&&React.createElement("div",{className:"prfilm-example"},React.createElement("b",null,"Example after approved edit"),React.createElement("span",null,"Reference: DL - 1000 x 2000"),React.createElement("small",null,"Expected property check only · not an executed IFC validation")),
                             React.createElement("small",null,"Reference-model snapshot · no live rule run")
                         ):beat.mode==="handoff"?React.createElement("aside",{className:"prfilm-inspector","aria-label":"Review handoff"},
-                            React.createElement("strong",null,count+" decision"+(count===1?"":"s")+" recorded in this session"),
-                            React.createElement("small",null,count?"Download the example journal with its source element IDs.":"Record a decision in the review chapters, or continue to the application demo."),
-                            React.createElement("button",{type:"button",disabled:!count,onClick:downloadJournal},"Download example journal (CSV)"),
+                            React.createElement("strong",null,"Illustrated review package"),
+                            React.createElement("small",null,"Door rating → clarification · Stair walls → clarification · Door reference → proposal accepted"),
+                            React.createElement("button",{type:"button",onClick:()=>downloadJournal(true)},"Download illustrated journal (CSV)"),
+                            count>0&&React.createElement("button",{type:"button",onClick:()=>downloadJournal(false)},"Download "+count+" session decisions (CSV)"),
                             React.createElement("small",null,"BCF / corrected IFC export is demonstrated in the application, not generated by this website.")
                         ):beat.mode==="next"?React.createElement("div",{className:"prfilm-export-actions"},React.createElement("a",{href:"#try-ifc",className:"prfilm-primary"},"Try your IFC"),React.createElement("a",{href:"https://tally.so/r/e5AaBo",className:"prfilm-demo-link"},"Request a demo")):React.createElement("div",{className:"prfilm-evidence"},
                             React.createElement("strong",null,pickedInfo?"Selected element":beat.e),
@@ -463,7 +468,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                     React.createElement("div",{className:"prfilm-progress"},React.createElement("span",null,String(index+1).padStart(2,"0")+" / "+BEATS.length+" · Scroll to explore"),React.createElement("i",null,React.createElement("b",null))),
                     React.createElement("div",{className:"prfilm-chapters"},...BEATS.map((b,i)=>React.createElement("button",{key:b.k,type:"button","aria-current":index===i?"step":undefined,onClick:()=>goTo(i)},b.k)))))),
         !test && React.createElement("planriva-ifc-demo", { id: "try-ifc" }, React.createElement("div", {className:"ifc-unavailable"}, React.createElement("h2",null,"Try your IFC model"), React.createElement("p",null,"Open a public example or choose your IFC file. The interactive preview loads when you reach this section."), React.createElement("button",{type:"button","data-load-ifc":true,className:"prfilm-primary"},"Open IFC preview"), React.createElement("a",{href:"https://tally.so/r/e5AaBo"},"Request a demonstration"))),
-        (!test || inspect === 12) && React.createElement("section", { className: "prfilm-estimate-layer", id: "planriva-estimate" },
+        (test && inspect === BEATS.length) && React.createElement("section", { className: "prfilm-estimate-layer", id: "planriva-estimate" },
             React.createElement("button", { className: "prfilm-back", type: "button", onClick: () => goTo(BEATS.length-1) }, "Back to model"),
             React.createElement(Savings, { emailTo: contactEmail })));
 }
