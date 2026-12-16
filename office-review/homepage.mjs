@@ -1,6 +1,6 @@
 import * as React from "react";
-import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+const PREVIEW_URL = new URL("./office-preview.svg", import.meta.url).href;
+const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 const useIsStaticRenderer = () => false;
 const SOURCE_GL = "https://framerusercontent.com/assets/JSA1OU9Nk1DlHNtJeizKlGRk.glb";
 const SOURCE_VIEW = "https://github.com/RWTH-E3D/DigitalHub";
@@ -72,16 +72,19 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
         D(null);
         const boot = async () => {
             try {
-                const T = THREE, L = { GLTFLoader };
+                await nextPaint();
+                if (disposed) return;
+                const [T, L] = await Promise.all([import("three"), import("three/addons/loaders/GLTFLoader.js")]);
                 if (disposed || !canvas.current)
                     return;
                 const host = canvas.current, renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
                 renderer.setClearColor(0xf0f0f1, 0);
-                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 810 ? 1.25 : 1.75));
                 renderer.outputColorSpace = T.SRGBColorSpace;
                 renderer.localClippingEnabled = true;
                 renderer.domElement.style.cssText = "display:block;width:100%;height:100%;outline:none";
                 host.appendChild(renderer.domElement);
+                cleanup = () => { renderer.dispose(); renderer.domElement.remove(); };
                 const scene = new T.Scene(), camera = new T.OrthographicCamera(-1, 1, 1, -1, .1, 1500), cut = new T.Plane(new T.Vector3(0, -1, 0), 1000), lower = new T.Plane(new T.Vector3(0, 1, 0), 1000), planes = [cut, lower];
                 scene.add(new T.HemisphereLight(0xffffff, 0xc8c8c8, 2.2));
                 const sun = new T.DirectionalLight(0xffffff, 1.8);
@@ -134,29 +137,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                     const part = { mesh: o, guid, name, home, box, isContext };
                     records.push(part);
                     rec.parts.push(part);
-                    if (!isContext && box.getSize(new T.Vector3()).length() < 100) {
-                        const edges = new T.EdgesGeometry(o.geometry, 38), a = edges.attributes.position;
-                        for (let i = 0; i < a.count; i++) {
-                            tmp.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld);
-                            edgePos.push(tmp.x, tmp.y, tmp.z);
-                        }
-                        edges.dispose();
-                        const pos = o.geometry.attributes.position, ix = o.geometry.index, verts = [new T.Vector3(), new T.Vector3(), new T.Vector3()], count = ix ? ix.count : pos.count;
-                        for (let k = 0; k < count; k += 3) {
-                            for (let j = 0; j < 3; j++)
-                                verts[j].fromBufferAttribute(pos, ix ? ix.getX(k + j) : k + j).applyMatrix4(o.matrixWorld);
-                            let pts = [];
-                            for (let j = 0; j < 3; j++) {
-                                const a = verts[j], b = verts[(j + 1) % 3];
-                                if ((a.y < planY && b.y >= planY) || (b.y < planY && a.y >= planY)) {
-                                    const f = (planY - a.y) / (b.y - a.y);
-                                    pts.push([a.x + (b.x - a.x) * f, planY - .002, a.z + (b.z - a.z) * f]);
-                                }
-                            }
-                            if (pts.length === 2)
-                                cutPos.push(...pts[0], ...pts[1]);
-                        }
-                    }
+
                 });
                 if (frameBox.isEmpty())
                     throw Error("DigitalHub frame GUIDs missing");
@@ -170,11 +151,11 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                     issueFrames.set(i.id, { box, focus: near });
                 }
                 const lineGeo = new T.BufferGeometry();
-                lineGeo.setAttribute("position", new T.Float32BufferAttribute(edgePos, 3));
+                lineGeo.setAttribute("position", new T.Float32BufferAttribute([], 3));
                 const lineMat = new T.LineBasicMaterial({ color: 0x68696c, transparent: true, opacity: .44, clippingPlanes: planes, depthWrite: false }), edges = new T.LineSegments(lineGeo, lineMat);
                 scene.add(edges);
                 const cutGeo = new T.BufferGeometry();
-                cutGeo.setAttribute("position", new T.Float32BufferAttribute(cutPos, 3));
+                cutGeo.setAttribute("position", new T.Float32BufferAttribute([], 3));
                 const cutLines = new T.LineSegments(cutGeo, new T.LineBasicMaterial({ color: 0x48494c, depthTest: false, transparent: true, opacity: .95 }));
                 cutLines.visible = false;
                 cutLines.renderOrder = 5;
@@ -276,8 +257,45 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                 cleanup = () => { ro.disconnect(); renderer.domElement.removeEventListener("pointerdown", press); renderer.domElement.removeEventListener("pointerup", release); scene.traverse((o) => o.geometry?.dispose()); [...palette.values(), muted, focusMat, relatedMat, glassMat, contextMat, lineMat, cutLines.material].forEach(m => m.dispose()); renderer.dispose(); renderer.domElement.remove(); };
                 D({ count: DH.elements, group: DH.issues[0].focus.length, dim: "6 doors", selection: "DigitalHub", width: (size.x * 1000).toFixed(0), depth: (size.z * 1000).toFixed(0), glazing: 0 });
                 clearTimeout(timer);
-                S("ready");
                 render();
+                S("ready");
+                // The exact same source geometry is visible before expensive linework is built.
+                await nextPaint();
+                let batchStart=performance.now();
+                for (const part of records) {
+                    if (disposed) return;
+                    const {mesh:o,box,isContext}=part;
+                    const buildDetail=()=>{if (!isContext && box.getSize(new T.Vector3()).length() < 100) {
+                        const edges = new T.EdgesGeometry(o.geometry, 38), a = edges.attributes.position;
+                        for (let i = 0; i < a.count; i++) {
+                            tmp.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld);
+                            edgePos.push(tmp.x, tmp.y, tmp.z);
+                        }
+                        edges.dispose();
+                        if (box.min.y > planY || box.max.y < planY) return;
+                        const pos = o.geometry.attributes.position, ix = o.geometry.index, verts = [new T.Vector3(), new T.Vector3(), new T.Vector3()], count = ix ? ix.count : pos.count;
+                        for (let k = 0; k < count; k += 3) {
+                            for (let j = 0; j < 3; j++)
+                                verts[j].fromBufferAttribute(pos, ix ? ix.getX(k + j) : k + j).applyMatrix4(o.matrixWorld);
+                            let pts = [];
+                            for (let j = 0; j < 3; j++) {
+                                const a = verts[j], b = verts[(j + 1) % 3];
+                                if ((a.y < planY && b.y >= planY) || (b.y < planY && a.y >= planY)) {
+                                    const f = (planY - a.y) / (b.y - a.y);
+                                    pts.push([a.x + (b.x - a.x) * f, planY - .002, a.z + (b.z - a.z) * f]);
+                                }
+                            }
+                            if (pts.length === 2)
+                                cutPos.push(...pts[0], ...pts[1]);
+                        }
+                    }};
+                    buildDetail();
+                    if(performance.now()-batchStart>=8){await new Promise(resolve=>setTimeout(resolve,0));batchStart=performance.now();}
+                }
+                if(disposed)return;
+                lineGeo.setAttribute("position", new T.Float32BufferAttribute(edgePos,3));
+                cutGeo.setAttribute("position", new T.Float32BufferAttribute(cutPos,3));
+                lineGeo.computeBoundingSphere();cutGeo.computeBoundingSphere();last=-1;
             }
             catch (e) {
                 if (!disposed) {
@@ -308,7 +326,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
 .prfilm-artwork{position:relative;min-width:0;min-height:0;overflow:hidden;isolation:isolate;background:#f3f3f4;border-radius:14px}
 .prfilm-viewport,.prfilm-canvas{position:absolute;inset:0;min-height:0;min-width:0;overflow:hidden}.prfilm-canvas{opacity:0;transition:opacity .4s}.prfilm-canvas[data-ready=true]{opacity:1}.prfilm-canvas canvas{position:absolute;inset:0;display:block;touch-action:pan-y}.prfilm-annotations{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;overflow:hidden}.prfilm-annotations text{font-size:10px;font-family:inherit}
 .prfilm-model-note{position:absolute;z-index:3;visibility:hidden;display:grid;gap:2px;max-width:170px;padding:8px 11px;background:#fff;border-radius:8px;box-shadow:0 3px 16px #0000000e;pointer-events:none;font-size:12px;line-height:1.35}.prfilm-model-note strong{color:var(--accent);font-weight:600}.prfilm-model-note small{color:var(--muted);font-size:11px}
-.prfilm-loading{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted);font-size:13px}
+.prfilm-loading{position:absolute;inset:0;display:grid;place-items:center;padding:0;text-align:center;color:var(--muted);font-size:12px}.prfilm-preview{width:100%;height:100%;object-fit:contain;display:block}.prfilm-loading-caption{position:absolute;bottom:8px;left:8px;right:8px;padding:4px 8px;background:#f7f7f8e8;line-height:1.35}
 .prfilm-plan-caption{position:absolute;inset:12px 14px auto;display:flex;justify-content:space-between;gap:10px;z-index:3;color:var(--muted);font-size:11px;pointer-events:none}.prfilm-plan-caption strong{font-weight:550;color:var(--ink)}
 .prfilm-record{display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:center;align-items:baseline;color:var(--muted);font-size:12px;line-height:1.4;padding:0 3px}.prfilm-record strong{color:var(--ink);font-weight:600}
 .prfilm-copy-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,23%);gap:20px;align-items:end;min-width:0}
@@ -364,7 +382,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                                 React.createElement("strong", null, "Floor plan"),
                                 React.createElement("span", null, "Reference view")),
                             React.createElement("div", { className: "prfilm-viewport" },
-                                fallback && React.createElement("div", { className: "prfilm-loading", role: "status" }, status === "error" ? fatal : "Loading building model…"),
+                                fallback && React.createElement("div", { className: "prfilm-loading", role: "status" }, React.createElement("img",{className:"prfilm-preview",src:PREVIEW_URL,alt:"DigitalHub reference model preview",width:960,height:600,fetchPriority:"high"}),React.createElement("span",{className:"prfilm-loading-caption"},status==="error"?"Static preview · interactive model unavailable":"Static preview · preparing interactive model")),
                                 React.createElement("div", { ref: canvas, className: "prfilm-canvas", "data-ready": status === "ready" },
                                     React.createElement("svg", { className: "prfilm-annotations", "aria-hidden": "true" },
                                         React.createElement("path", { ref: leader, fill: "none", stroke: "#626469", strokeWidth: "1", opacity: "0" }),
@@ -403,7 +421,7 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
                         React.createElement("i", null,
                             React.createElement("b", { style: { width: ((index + 1) / BEATS.length * 100) + "%" } }))),
                     React.createElement("button", { type: "button", onClick: () => index === BEATS.length - 1 ? document.getElementById("try-ifc")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" }) : goTo(index + 1) }, index === BEATS.length - 1 ? "Try your IFC" : "Next")))),
-        !test && React.createElement("planriva-ifc-demo", { id: "try-ifc" }, React.createElement("div", {className:"ifc-unavailable"}, React.createElement("h2",null,"Try your IFC model"), React.createElement("p",null,"Loading the browser-based IFC preflight…"), React.createElement("a",{href:"https://tally.so/r/e5AaBo"},"Request a demonstration"))),
+        !test && React.createElement("planriva-ifc-demo", { id: "try-ifc" }, React.createElement("div", {className:"ifc-unavailable"}, React.createElement("h2",null,"Try your IFC model"), React.createElement("p",null,"Open a public example or choose your IFC file. The interactive preview loads when you reach this section."), React.createElement("button",{type:"button","data-load-ifc":true,className:"prfilm-primary"},"Open IFC preview"), React.createElement("a",{href:"https://tally.so/r/e5AaBo"},"Request a demonstration"))),
         (!test || inspect === 12) && React.createElement("section", { className: "prfilm-estimate-layer", id: "planriva-estimate" },
             React.createElement("button", { className: "prfilm-back", type: "button", onClick: () => goTo(11) }, "Back to model"),
             React.createElement(Savings, { emailTo: contactEmail })));
@@ -411,4 +429,15 @@ export default function PlanrivaWebsiteFilm({ style, modelFile = "", contactEmai
 import { createRoot } from "react-dom/client";
 createRoot(document.getElementById("root")).render(React.createElement(PlanrivaWebsiteFilm, null));
 
-import("./try-ifc.mjs").catch(e=>{console.warn("IFC preview could not initialize",e);const p=document.querySelector(".ifc-unavailable p");if(p)p.textContent="The IFC preview is unavailable in this browser. You can still request a demonstration."});
+// Do not download the IFC engine or public samples while the hero is loading.
+let trialPromise;
+function initTrial(){
+ if(trialPromise)return trialPromise;
+ trialPromise=import("./try-ifc.mjs").catch(e=>{trialPromise=null;console.warn("IFC preview could not initialize",e);const p=document.querySelector(".ifc-unavailable p");if(p)p.textContent="The IFC preview is unavailable in this browser. You can still request a demonstration.";});
+ return trialPromise;
+}
+const trialMount=new MutationObserver(()=>{const el=document.getElementById("try-ifc");if(!el)return;trialMount.disconnect();
+ if("IntersectionObserver" in window){const obs=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){obs.disconnect();initTrial();}},{rootMargin:"0px",threshold:0.01});obs.observe(el);}
+ el.addEventListener("click",e=>{if(e.target.closest?.("[data-load-ifc]"))initTrial();});
+});
+trialMount.observe(document.getElementById("root"),{childList:true,subtree:true});
