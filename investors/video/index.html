@@ -6,7 +6,6 @@
 <title>Planriva product film</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://dokarpov.github.io/planriva-site/investors/video/">
-<meta name="description" content="Planriva: narrated product demo, 1 min 37 s, English audio.">
 <meta property="og:type" content="video.other">
 <meta property="og:title" content="Planriva product film">
 <meta property="og:image" content="https://dokarpov.github.io/planriva-site/investors/video/poster-1080.jpg">
@@ -14,49 +13,26 @@
 <meta property="og:video:type" content="video/mp4">
 <meta property="og:video:width" content="1920">
 <meta property="og:video:height" content="1080">
-<script>(()=>{const q=new URLSearchParams(location.search).get("lang");document.documentElement.lang=q==="es"?"es":"en";document.documentElement.dataset.uiLang=document.documentElement.lang;})();</script>
 <style>
 @font-face{font-family:"Planriva Manrope";font-style:normal;font-weight:400 600;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSg.woff2) format("woff2")}
 :root{--ink:#221f29;--muted:#514b5d;--paper:#fdfcfe;--hair:#dfd8e6;--space:clamp(16px,4vw,64px)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 "Planriva Manrope",Manrope,sans-serif;font-synthesis:none}
-html[data-ui-lang=en] [lang=es],html[data-ui-lang=es] [lang=en]{display:none}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px var(--space);max-width:1680px;margin:0 auto}
 header a.mark{color:var(--ink);text-decoration:none;font-weight:600;font-size:22px;letter-spacing:-.02em}
-header nav{display:flex;gap:4px}
-header nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--muted);text-decoration:none;font-size:14px}
-header nav a[aria-current=true]{color:var(--ink);font-weight:600}
 main{max-width:1680px;margin:0 auto;padding:0 var(--space) 48px}
 video{display:block;width:100%;aspect-ratio:16/9;background:#ede9f2;border-radius:4px}
-.meta{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-top:12px;font-size:14px;color:var(--muted)}
-.meta h1{margin:0;font-size:clamp(20px,2.2vw,28px);font-weight:600;letter-spacing:-.02em;color:var(--ink)}
-.meta .links{display:flex;flex-wrap:wrap;gap:4px 20px}
-.meta a{color:var(--ink);text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
-.credit{margin-top:4px;font-size:12.5px;color:var(--muted)}
 @media(max-width:809px){header{padding-top:14px;padding-bottom:14px}video{border-radius:2px}}
 </style>
 </head>
 <body>
 <header>
- <a class="mark" href="https://dokarpov.github.io/planriva-site/investors/" aria-label="Planriva investor overview">planriva</a>
- <nav aria-label="Language"><a href="?lang=en" lang="en" aria-current="true">EN</a><a href="?lang=es" lang="en">ES</a><a href="?lang=en" lang="es">EN</a><a href="?lang=es" lang="es" aria-current="true">ES</a></nav>
+ <a class="mark" href="https://dokarpov.github.io/planriva-site/investors/" aria-label="Planriva">planriva</a>
 </header>
 <main>
- <video id="film" controls playsinline preload="metadata" poster="poster-1080.jpg" data-desktop="planriva-product-film-1080p.mp4" data-mobile="planriva-product-film-720p.mp4" aria-label="Planriva narrated product demo, English audio">
+ <video id="film" controls playsinline preload="metadata" poster="poster-1080.jpg" data-mobile="planriva-product-film-720p.mp4" aria-label="Planriva narrated product demo, English audio">
   <source src="planriva-product-film-1080p.mp4" type="video/mp4">
  </video>
- <div class="meta">
-  <h1 lang="en">Planriva product film</h1><h1 lang="es">Planriva: vídeo del producto</h1>
-  <span lang="en">Narrated demo · English audio · 1 min 37 s</span><span lang="es">Demostración narrada · audio en inglés · 1 min 37 s</span>
-  <span class="links">
-   <a lang="en" href="planriva-product-film-1080p.mp4" download>Download MP4, 1080p, 14 MB</a>
-   <a lang="es" href="planriva-product-film-1080p.mp4" download>Descargar MP4, 1080p, 14 MB</a>
-   <a lang="en" href="https://dokarpov.github.io/planriva-site/investors/">Investor overview</a>
-   <a lang="es" href="https://dokarpov.github.io/planriva-site/investors/?lang=es">Perspectiva para inversores</a>
-  </span>
- </div>
- <p class="credit" lang="en">3D models: Karlsruhe Institute of Technology (institute), buildingSMART International, CC BY 4.0 (duplex, dental clinic).</p>
- <p class="credit" lang="es">Modelos 3D: Karlsruhe Institute of Technology (institute), buildingSMART International, CC BY 4.0 (dúplex, clínica dental).</p>
 </main>
 <script>
 (()=>{const v=document.getElementById("film");if(matchMedia("(max-width: 809px)").matches){v.poster="poster-720.jpg";v.querySelector("source").src=v.dataset.mobile;v.load();}})();
