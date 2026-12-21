@@ -1,0 +1,12 @@
+Model
+Klassiqua Office Archetype 2026 (IFC4X3), Klassiqua research project.
+Author: Verena Dannapfel, RWTH Aachen University, Institute for Energy Efficient Buildings and Indoor Climate.
+Licence: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Changes: in the second delivery the fire rating of nine escape-route doors is set in the model;
+the values shown as written in this walkthrough were written by Planriva into a copy of the IFC.
+
+Requirements document and coordination BCF
+Example files made for this walkthrough by Planriva.
+
+Fonts
+Manrope and IBM Plex Mono, SIL Open Font License 1.1 (fonts/OFL-Manrope.txt, fonts/OFL-IBMPlexMono.txt).
