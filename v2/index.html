@@ -14,7 +14,7 @@
 :root{--paper:#F7F7F6;--surface:#FAFAF9;--ink:#171719;--muted:#565861;--rule:#D7D8DE;--hair:#E7E7E8;--control:#737680;--sel:#514B7A;--selS:#E9E7F2;--rev:#A54C41;--revS:#F5E9E6;--ok:#32614D;--okS:#E4EFE8;--accent:#E5372A;--off:#A3A5AD;
 --mono:"IBM Plex Mono",ui-monospace,monospace;--panel:344px;
 font:14px/1.45 Manrope,ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
-*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--sel);outline-offset:2px}
 [hidden]{display:none!important}
@@ -49,14 +49,16 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .seg button{border:0;background:none;border-radius:9px;min-height:32px;padding:5px 4px;font-size:12.5px;color:var(--muted);transition:background-color .16s,color .16s}
 .seg button:hover{color:var(--ink)}.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(23,23,25,.08)}
 .seg button:disabled{color:var(--off);cursor:not-allowed}
-#views{grid-template-columns:repeat(6,1fr)}#views button{grid-column:span 2}#views button:nth-child(n+4){grid-column:span 3}
-#levels{grid-auto-flow:column;grid-auto-columns:1fr}
+#views{grid-template-columns:repeat(3,1fr)}
+#levels{grid-auto-flow:column;grid-auto-columns:minmax(42px,1fr);overflow-x:auto}
+#levels button{display:grid;gap:0;align-content:center;justify-items:center;min-height:44px;line-height:1.25}#levels button.none{color:var(--off)}
+#levels small{font-size:11px;font-weight:600;color:var(--rev);min-height:14px}#levels small.ok{color:var(--ok)}
+.lhead{margin:0 0 4px;font-size:16px;font-weight:600;letter-spacing:-.01em}
 .findings{flex:1;display:flex;flex-direction:column;min-height:0}
 #groups{flex:1;overflow:auto;margin:0 -16px;padding:0 16px}
 .grp{padding:10px 0 12px;border-top:1px solid var(--hair)}.grp:first-child{border-top:0;padding-top:2px}
 .grp-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;width:100%;border:0;background:none;padding:0;text-align:left}
 .grp-h b{font-size:14px;font-weight:600}.grp-h span{font-size:12px;color:var(--muted);white-space:nowrap}.grp-h span.ok{color:var(--ok);font-weight:600}
-.grp.on .grp-h b{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
 .prop{font-size:11.5px;color:var(--muted);margin:2px 0 6px;overflow-wrap:anywhere}.prop .empty{color:var(--rev);font-weight:600}.prop .val{color:var(--ok);font-weight:600}
 .items{list-style:none;margin:0;padding:0}
 .it{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px;width:100%;border:0;background:none;padding:4px 6px;margin:0 -6px;width:calc(100% + 12px);border-radius:8px;text-align:left;font-size:13px}
@@ -117,6 +119,7 @@ details.more summary:hover,details.det summary:hover{color:var(--ink)}
 .dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:10px 0 0;font-size:13px}.dl dt{color:var(--muted)}.dl dd{margin:0;overflow-wrap:anywhere}
 .dl dd.m{font:500 11.5px/1.6 var(--mono);letter-spacing:.03em}
 .grab{display:none}
+.rule{margin:10px 0 0;font-size:13.5px;color:var(--muted)}
 
 /* export dialog */
 #exportDlg{width:min(440px,calc(100vw - 32px));left:calc((100vw - var(--panel) - 36px)/2);top:50%;transform:translate(-50%,-50%);padding:20px 22px 18px;max-height:calc(100vh - 32px);overflow:auto}
@@ -136,7 +139,7 @@ details.more summary:hover,details.det summary:hover{color:var(--ink)}
 .steps li.now{color:var(--ink);font-weight:600}.steps li.now::before{border-color:var(--ink)}.steps li.done::before{background:var(--ok);border-color:var(--ok)}
 #loadErr{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:var(--revS);color:var(--rev);font-size:13px}
 #build{position:fixed;left:24px;bottom:22px;z-index:5;font:500 12px var(--mono);letter-spacing:.06em;color:var(--muted)}
-.hint{position:fixed;left:24px;bottom:22px;z-index:4;font:500 11px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.hint{background:var(--paper);padding:4px 8px;border-radius:8px;position:fixed;left:16px;bottom:18px;z-index:4;font:500 11px var(--mono);letter-spacing:.06em;color:var(--muted)}
 
 #toasts{position:fixed;left:24px;bottom:52px;display:grid;gap:8px;z-index:9;max-width:min(420px,calc(100vw - 48px))}
 /* touch screens: every control at least 44 × 44 CSS px (WCAG 2.5.5) */
@@ -174,23 +177,33 @@ details.more summary:hover,details.det summary:hover{color:var(--ink)}
 
 @media (max-width:760px){
  .top{left:14px;top:12px;gap:10px}.brand{font-size:22px}.chip b{max-width:150px}.chip span{display:none}
- #panel{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:54vh;gap:6px}
- #panel .box{padding:12px 12px 10px;border-radius:16px}.seg{margin-bottom:8px}
- #panel .view .lbl{display:none}#views{grid-template-columns:repeat(5,1fr)}#views button,#views button:nth-child(n+4){grid-column:auto;font-size:12px}.seg button{min-height:30px}
- .findings .btn.wide{margin-top:8px;min-height:40px}
- #groups{margin:0 -12px;padding:0 12px}
- #card:not(.dock){left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-height:62vh;border-radius:20px 20px 0 0;padding-top:6px;transition:max-height .26s}
- #card.full{max-height:88vh}.caret{display:none}
- #card:not(.dock) .chead{position:sticky;top:16px;z-index:2;background:#fff;margin:0 -20px 10px;padding:0 12px}
- .grab{position:sticky;top:-6px;z-index:3;background:#fff;display:block;width:calc(100% + 40px);height:22px;border:0;padding:0;margin:0 -20px 2px}.grab::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--rule);margin:8px auto}
+ /* one sheet over the model; view and level float above its edge */
+ #panel{inset:0;width:auto;display:block;overflow:hidden}
+ #panel .view{position:static;padding:0;border:0;background:none;box-shadow:none;pointer-events:none}
+ #views,#levels{position:absolute;bottom:calc(var(--sheet,320px) + 10px);margin:0;pointer-events:auto;background:#fff;border:1px solid var(--hair);box-shadow:0 2px 10px rgba(23,23,25,.10);transition:opacity .16s}
+ #views{left:12px;grid-template-columns:repeat(3,64px)}
+ #levels{right:12px;display:flex;flex-direction:column-reverse;width:54px;max-height:calc(100% - var(--sheet,320px) - 76px);overflow:hidden auto;overscroll-behavior:contain}
+ #levels button{flex:0 0 44px;width:100%}
+ #views button[aria-pressed=true],#levels button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}#levels button[aria-pressed=true] small{color:#fff}
+ #panel.full #views,#panel.full #levels{opacity:0;pointer-events:none}
+ #panel .findings{position:absolute;left:0;right:0;bottom:0;height:var(--sheet,320px);padding:0 16px calc(12px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;border-width:1px 0 0;box-shadow:0 -6px 24px rgba(23,23,25,.10);overflow:hidden}
+ #panel.peek .findings>#exportBtn{display:none}
+ .grab{display:block;flex:0 0 auto;width:calc(100% + 32px);height:44px;min-height:44px;margin:0 -16px -20px;border:0;padding:8px 0 0;background:none;touch-action:none;display:grid;align-content:start}
+ #panel.peek #groups,#panel.peek #delivery,#panel.peek .cbody{visibility:hidden}#card.dock,.lhead{position:relative;z-index:1}.lhead{pointer-events:none}
+ .grab::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#C4C6CE;margin:0 auto}
+ .lhead,#card .chead{touch-action:none}
+ .findings .btn.wide{margin-top:8px}
+ #groups,#card.dock .cbody{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ #groups{padding:0 16px}
+ #card.dock .chead{margin:0 -8px 2px;min-height:44px}
+ .finput,textarea.finput{font-size:16px}
  .hint,#build{display:none}
  #toasts{left:12px;bottom:auto;top:56px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .pfh{margin:20px 0 6px}.scope.pfk.two{grid-template-columns:1fr 1fr}.covline{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule,#D7D8DE);padding:8px 0;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}.covline b{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}.cvrow{padding:8px 0;border-bottom:1px solid var(--rule,#D7D8DE);font-size:14px}.cvrow b{display:block;font-weight:600}.cvrow span{display:block;color:var(--muted)}.grp-h{flex-direction:column;align-items:flex-start;gap:1px;justify-content:center}.grp-h b{font-size:16px;letter-spacing:-.01em}.grp-h span{font-size:13.5px;white-space:normal}.grp-h span.bad{color:var(--rev)}
-.grp{padding:14px 0}.grp .items{margin:8px 0 0;padding:0;list-style:none}.grp:not(.on):not(.ext) .items,.grp:not(.on):not(.ext)>.more{display:none}
-.it.lv{grid-template-columns:auto 1fr auto auto;gap:10px;padding:5px 6px}.it.lv .ln{font-weight:600;font-size:12.5px;min-width:22px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar{height:8px;display:block}.bar i{display:block;height:8px;border-radius:2px;background:#E5372A}.it.ok .bar i{background:var(--ok)}.it.ask .bar i{background:#514B7A}.it.off .bar i{background:#C9CCD4}.it.lv .c{font-variant-numeric:tabular-nums;font-size:12.5px;min-width:14px;text-align:right}.it.lv .st{font-size:12px;color:var(--muted)}
+.grp{padding:6px 0}.grp .items{margin:8px 0 0;padding:0;list-style:none}
+button.grp-h{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 12px;padding:8px 10px;margin:0 -10px;width:calc(100% + 20px);border-radius:10px}button.grp-h:hover{background:var(--paper)}button.grp-h em{grid-column:2;grid-row:1/span 2;font-style:normal;font-size:12.5px;color:var(--muted)}button.grp-h em.ret{color:var(--rev);font-weight:600}
 #cover{border-top:1px solid var(--hair);padding:14px 0 0}.unc{padding:4px 0 8px;font-size:13px}.unc b{display:block;font-weight:600}.unc span{color:var(--muted)}
 .cte{display:grid;gap:3px;width:100%;text-align:left;border:0;background:none;padding:10px 0;font-size:13px}.cte b{font-weight:600;font-size:14px;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}.cte span{color:var(--muted)}.cte:hover b{text-decoration-color:var(--ink)}
 .meter{display:block;height:4px;border-radius:2px;background:#E4E5EA;margin-top:6px}.meter i{display:block;height:4px;border-radius:2px;background:var(--ink)}
@@ -199,10 +212,14 @@ details.more summary:hover,details.det summary:hover{color:var(--ink)}
 .psub{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px;padding:0 0 10px}.psub span{overflow-wrap:anywhere}.pfile{display:flex;gap:18px;margin:12px 0 0!important}
 .menu small{display:block;color:var(--muted);font-size:12px;font-weight:400;white-space:normal}.exm{margin-top:14px}
 #exportDlg .pk{margin-top:14px}
-@media(max-width:760px){.it.lv{grid-template-columns:auto auto;justify-content:space-between;gap:4px 8px;padding:8px 10px;margin:0;width:100%;background:var(--paper)}.it.lv .bar{grid-column:1/-1;grid-row:2;height:4px}.it.lv .bar i{height:4px}.it.lv .st{grid-column:1/-1}.grp:not(.ext) .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}.grp{padding:8px 0 10px}.fchip{display:inline-flex;align-items:center;gap:4px}.fchip.static{min-height:28px}.dline{margin:0;padding:0 0 8px}}
+@media(max-width:760px){.grp{padding:4px 0}.fchip{display:inline-flex;align-items:center;gap:4px}.fchip.static{min-height:28px}.dline{margin:0;padding:0 0 8px}}
 @media(max-width:520px){.needs{grid-template-columns:1fr;gap:16px}.prow{flex-wrap:wrap;gap:8px 14px}}
-@media (pointer:coarse),(max-width:760px){.cte{min-height:44px}.finput,.btn.wide,.findings .btn.wide,.btn.block{min-height:44px}.pin{width:44px;height:44px}.grab{height:44px}.grab::before{margin:20px auto}.pin{border:10px solid transparent;background-clip:padding-box;margin:-68px 0 0 -22px;box-shadow:none;outline:2px solid #fff;outline-offset:-10px}.pin.on{box-shadow:none;outline:3px solid var(--ink)}.btn,.seg button,#views button,#levels button,.scope button,.fchip,.ib,.backl,.opt,.it,.grp-h,.more,.menu button,.link,.frow .btn,.actions .btn,.check{min-height:44px}.ib{min-width:44px}
- .it{padding-block:8px}.rq input,.check input{width:22px;height:22px}.det summary,.more summary{min-height:44px;display:flex;align-items:center}}</style><!-- PLANRIVA_ICONS_START -->
+@media (pointer:coarse),(max-width:760px){.cte{min-height:44px}.finput,.btn.wide,.findings .btn.wide,.btn.block{min-height:44px}.pin{width:44px;height:44px}.pin{border:10px solid transparent;background-clip:padding-box;margin:-68px 0 0 -22px;box-shadow:none;outline:2px solid #fff;outline-offset:-10px}.pin.on{box-shadow:none;outline:3px solid var(--ink)}.btn,.seg button,#views button,#levels button,.scope button,.fchip,.ib,.backl,.opt,.it,.grp-h,.more,.menu button,.link,.frow .btn,.actions .btn,.check{min-height:44px}.ib{min-width:44px}
+ .pin.dot{outline:none}.it{padding-block:8px}.rq input,.check input{width:22px;height:22px}.det summary,.more summary{min-height:44px;display:flex;align-items:center}}.pin.dot{font-size:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:10px solid transparent;background-clip:padding-box;box-shadow:none;outline:0}.pin.dot::before,.pin.dot::after{display:none}
+button.grp-h b,button.grp-h span{grid-column:1}
+.frow1{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}.frow1 .flabel{margin:0;font-size:14px;color:var(--ink)}
+#card .sect.fix{border-top:0;padding-top:0;margin-top:14px}.sect.fix .btn.block{margin-top:10px}.sect.fix .scope{margin-top:10px}
+@media(max-width:760px){#levels button:first-child{order:99}#card h3{font-size:17px}}</style><!-- PLANRIVA_ICONS_START -->
 <style id="planriva-icon-style">
 /* Generated from icons/registry-16.json. Decorative native 16px; labels and existing handlers are authoritative. */
 @supports ((mask-image:url("x.svg")) or (-webkit-mask-image:url("x.svg"))){
@@ -286,16 +303,14 @@ details.more summary:hover,details.det summary:hover{color:var(--ink)}
 
 <aside id="panel" hidden>
  <div class="box view">
-  <div class="lbl">View</div>
   <div id="views" class="seg" role="group" aria-label="View">
-   <button data-view="exterior" aria-pressed="true">Exterior</button><button data-view="cutaway" aria-pressed="false">Cutaway</button><button data-view="levels" aria-pressed="false">Levels</button>
-   <button data-view="plan" aria-pressed="false">Plan</button><button data-view="section" aria-pressed="false">Section</button>
+   <button data-view="3d" aria-pressed="true">3D</button><button data-view="plan" aria-pressed="false">Plan</button><button data-view="section" aria-pressed="false">Section</button>
   </div>
-  <div class="lbl">Level</div>
   <div id="levels" class="seg" role="group" aria-label="Level"></div>
  </div>
  <div class="box findings">
-  <div class="lbl">Findings in this model</div>
+  <button id="grab" class="grab" aria-label="Expand or collapse the panel"></button>
+  <h2 id="listHead" class="lhead"></h2>
   <div id="delivery" class="dline" hidden></div>
   <div id="groups"><div id="cover" hidden></div></div>
   <button id="exportBtn" class="btn primary wide">Export and hand over</button>
@@ -348,7 +363,7 @@ async function api(path,opts){let r;try{r=await fetch(path,opts)}catch(e){$('off
 const post=(path,body)=>api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 async function download(path,body,fallback){const r=body===null?await api(path):await post(path,body);const blob=await r.blob();const m=(r.headers.get('Content-Disposition')||'').match(/filename="([^"]+)"/);const name=m?m[1]:fallback;
  const a=h('a',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return name}
-function toast(text,opts={}){const t=h('div',{class:'toast'+(opts.bad?' bad':'')},h('p',{text}));if(opts.action)t.append(h('button',{class:'btn',text:opts.action[0],onclick:()=>{t.remove();opts.action[1]()}}));
+function toast(text,opts={}){if(innerWidth<=760)$('toasts').replaceChildren();const t=h('div',{class:'toast'+(opts.bad?' bad':'')},h('p',{text}));if(opts.action)t.append(h('button',{class:'btn',text:opts.action[0],onclick:()=>{t.remove();opts.action[1]()}}));
  $('toasts').append(t);setTimeout(()=>t.remove(),opts.timeout||(opts.bad?12000:7000));return t}
 
 /* ---------- open a model ---------- */
@@ -364,7 +379,7 @@ function showErr(t){$('loadErr').textContent=t;$('loadErr').hidden=false}
 function showApp(on){$('start').hidden=on;$('stage').hidden=!on;$('panel').hidden=!on;$('fileChip').hidden=!on;$('build').hidden=!on}
 async function start(model,name){const run=S.run=(S.run||0)+1;
  S.model=model;S.name=name;S.byGuid=new Map(model.elements.map(e=>[e.guid,e]));
- Object.assign(S,{review:null,groups:new Map(),order:[],decisions:{},replies:[],applied:{},changes:0,lastChange:null,exported:true,active:null,guid:null,expanded:new Set(),delivery:null,filter:null,ext:[],check:null,waiting:{},storeys:[],storeyOf:new Map(),places:new Map()});
+ S.mode='3d';S.view='exterior';S.level=null;S.cutZ=null;G.hot=null;$('listHead').textContent='';Object.assign(S,{review:null,groups:new Map(),order:[],decisions:{},replies:[],applied:{},changes:0,lastChange:null,exported:true,active:null,guid:null,expanded:new Set(),delivery:null,filter:null,ext:[],check:null,waiting:{},storeys:[],storeyOf:new Map(),places:new Map()});
  $('fileName').textContent=name;$('fileMeta').textContent=plural(model.counts.elements,'element','elements');
  setStep('stCheck','now');await runReview();if(run!==S.run)return;setStep('stCheck','done');setStep('stGeo','now');
  try{const r=await api('/api/review/replies');S.replies=r.replies||[];Object.assign(S.decisions,r.decisions||{})}catch(_){}
@@ -401,22 +416,22 @@ async function refreshCheck(){try{S.check=await api('/api/model/check')}catch(_)
  const w=S.check.working,n=w.schemaErrorCount+w.guidErrorCount,nw=S.check.delta.newErrorCount;m.hidden=!(n||nw);m.className='mline bad';m.replaceChildren('The model file has ',h('b',{text:plural(n,'error','errors')}),nw?' · '+plural(nw,'new error','new errors')+' after corrections':'')}
 function labelFor(id,guid){const e=S.byGuid.get(guid);const g=S.groups.get(id);return cap(nounOf(e&&e.ifcClass)[0])+' '+(g.guids.indexOf(guid)+1)}
 const COVER=$('cover');function renderGroups(){renderFindings();$('groups').append(COVER)}
-function renderFindings(){const root=$('groups');root.replaceChildren();
+/* a finding opens on its first element that is still open, on the chosen level if it has any there */
+function openFinding(id,level){const g=S.groups.get(id),only=S.filter?new Set(dl(id)[S.filter]||[]):null,at=level!==undefined?level:S.level,
+  pool=only&&only.size?g.guids.filter(x=>only.has(x)):g.guids,here=at==null?[]:pool.filter(x=>S.storeyOf.get(x)===at),pick=xs=>xs.find(x=>g.open.has(x))||xs[0];
+ if(level!=null&&!here.length)return false;const x=pick(here.length?here:pool);if(!x)return false;S.active=id;openCard(id,x);renderGroups();paintAll();focusElement(x);return true}
+function openSet(){const a=new Set();for(const[id,g]of S.groups)if(decision(id)!=='dismissed')for(const x of g.open)a.add(x);return a}
+function renderHead(){const n=openSet().size;$('listHead').textContent=n?plural(n,'element needs','elements need')+' a decision':'Nothing is open'}
+function renderFindings(){const root=$('groups');root.replaceChildren();renderHead();renderLevels();
  if(!S.order.length){root.append(h('p',{class:'none',text:((S.review&&S.review.coverage)||{count:{}}).count.unchecked?'Nothing found in the checks that could run.':'Nothing found.'}));extGroups(root);$('mUndo').disabled=!S.changes;return}
  let shownAny=false;
  for(const id of S.order){const g=S.groups.get(id),f=g.f,fixed=g.guids.filter(x=>!g.open.has(x)).length;
   const only=S.filter?new Set(dl(id)[S.filter]||[]):null;if(only&&!only.size)continue;shownAny=true;
   const pool=only?g.guids.filter(x=>only.has(x)):g.guids,done=!g.open.size;
-  const head=h('button',{class:'grp-h','aria-expanded':String(S.active===id),onclick:()=>{S.active=id;closeCard();renderGroups();paintAll();focusGroup(id);const at=document.querySelector('#groups .grp.on');if(at)at.scrollIntoView({block:'nearest'})}},
-   h('b',{text:cap(whatOf(id,only?pool.length:(done?fixed:g.open.size)))}),h('span',{class:done?'ok':'bad',text:done?(S.applied[id]&&f.fix?human(propName(f))+' '+S.applied[id]:'Fixed'):problemOf(id,f)}));
-  // where: the building from the top level down, one bar per level
-  const by=new Map();for(const x of pool){const k=S.storeyOf.has(x)&&S.storeyOf.get(x)!=null?S.storeyOf.get(x):-1;if(!by.has(k))by.set(k,[]);by.get(k).push(x)}
-  const rows=[...by.entries()].sort((a,b)=>b[0]-a[0]),max=Math.max(...rows.map(x=>x[1].length)),show=S.expanded.has(id)||rows.length<=6?rows:rows.slice(0,5);
-  const list=h('ol',{class:'items'},show.map(([k,xs])=>{const first=xs.find(x=>g.open.has(x))||xs[0],st=itemState(id,first),n=xs.filter(x=>g.open.has(x)).length;
-   return h('li',{},h('button',{class:'it lv '+(N_CLASS[st]||''),'data-guid':first,'aria-current':String(S.active===id&&xs.includes(S.guid)),onclick:()=>{S.active=id;openCard(id,first);renderGroups();paintAll();focusElement(first)}},
-    h('span',{class:'ln',text:S.storeys[k]?S.storeys[k].name:'No level'}),h('span',{class:'bar'},h('i',{style:'width:'+Math.max(4,Math.round(100*xs.length/max))+'%'})),h('span',{class:'c',text:n?String(n):'✓'}),st==='open'?null:h('span',{class:'st'+(st==='fixed'?' ok':''),text:STATE_TEXT[st]})))}));
-  root.append(h('div',{class:'grp'+(S.active===id?' on':''),'data-finding':id},head,list,
-   show.length<rows.length?h('button',{class:'more',text:'Show all '+rows.length+' levels',onclick:()=>{S.expanded.add(id);renderGroups()}}):null))}
+  const states=[...g.open].filter(x=>!only||only.has(x)).map(x=>itemState(id,x)),st=states.includes('returned')?'returned':states[0];
+  root.append(h('div',{class:'grp','data-finding':id},h('button',{class:'grp-h',onclick:()=>openFinding(id)},
+   h('b',{text:cap(whatOf(id,only?pool.length:(done?fixed:g.open.size)))}),h('span',{class:done?'ok':'bad',text:done?(S.applied[id]&&f.fix?human(propName(f))+' '+S.applied[id]:'Fixed'):problemOf(id,f)}),
+   done?h('em',{text:'✓'}):st&&st!=='open'?h('em',{class:st==='returned'?'ret':'',text:STATE_TEXT[st]}):fixed?h('em',{text:fixed+' fixed'}):null)))}
  if(S.filter&&!shownAny)root.append(h('p',{class:'none',text:'Nothing '+S.filter+' in this delivery.'}));
  if(!S.filter)extGroups(root);
  $('mUndo').disabled=!S.changes}
@@ -427,7 +442,7 @@ const FIXED_TITLE={'fire-doors':'Fire rating set','stair-walls':'Fire rating set
 const ROLE={'fire-doors':'Escape door','stair-walls':'Stair wall','door-reference':'Door','proxies':'Object'};
 const DECISION={accepted:['Fix in the source model','Stays open and goes into the list of changes for the modeller.'],clarify:['Ask a colleague','Save a page with the elements and your question; the answer comes back as a file.'],dismissed:['Not an issue','Closes it for everyone on the project. Needs a short reason.']};
 const CARD_MODE=new URLSearchParams(location.search).get('card')==='float'?'float':'dock';
-let C={id:null,guid:null,from:null,mode:'idle',scope:'all',value:'',pv:null,err:'',result:null,full:false};
+let C={id:null,guid:null,from:null,mode:'idle',scope:'all',value:'',pv:null,err:'',result:null};
 function setDecision(id,status,note,extra){const prev=S.decisions[id];if(status==='open')delete S.decisions[id];else S.decisions[id]={status,note:note||'',...(extra||{})};S.exported=false;renderGroups();paintAll();
  post('/api/review/decision',{findingId:id,status,note:note||'',...(extra||{})}).catch(e=>{if(prev)S.decisions[id]=prev;else delete S.decisions[id];renderGroups();renderCard();toast('Decision not saved: '+e.message,{bad:true})})}
 function routeOf(id){const d=S.decisions[id]||{};return d.status==='accepted'?(d.route||'source'):null}
@@ -443,19 +458,18 @@ function human(p){return WORDS[p]||p.replace(/([a-z])([A-Z])/g,'$1 $2').replace(
 function identity(id,guid){const e=S.byGuid.get(guid)||{ifcClass:(S.places.get(guid)||[''])[0]},lvl=S.storeys[S.storeyOf.get(guid)],ev=id?((S.groups.get(id).f.evidence||{})[guid]||{}):{};
  const role=id?(ROLE[id]||cap(nounOf(e.ifcClass)[0])):cap(nounOf(e.ifcClass)[0]);return[role,lvl?lvlName(lvl):null,ev.space?'next to '+roomName(ev.space):null].filter(Boolean).join(' · ')}
 function openCard(id,guid,from){const same=C.guid===guid&&C.id===id;
- if(!same||C.ext)C={id,guid,from:from||document.activeElement,mode:'idle',scope:C.id===id?C.scope:'all',value:C.id===id?C.value:'',pv:null,err:'',result:null,full:C.full,route:C.id===id?C.route:'ifc',to:C.to,fmt:C.fmt};
- S.guid=guid;renderCard();if(!same)setTimeout(()=>{const t=$('cardTitle');if(t)t.focus({preventScroll:true})},0)}
-function closeCard(){if(C.ext){C.ext=null;C.guid=null;$('card').hidden=true;$('card').className='pop';dockCard(false);renderExt();return}if(!C.guid&&$('card').hidden&&$('card').parentNode===document.body)return;const back=C.from,guid=C.guid,id=C.id;C.guid=null;S.guid=null;$('card').hidden=true;$('card').className='pop';dockCard(false);placePins();renderGroups();
+ if(!same||C.ext)C={id,guid,from:from||document.activeElement,mode:'idle',scope:C.id===id?C.scope:'all',value:C.id===id?C.value:'',pv:null,err:'',result:null,route:C.id===id?C.route:'ifc',to:C.to,fmt:C.fmt};
+ S.guid=guid;renderCard();renderLevels();if(!same&&PHONE())sheetTo('half');if(!same)setTimeout(()=>{const t=$('cardTitle');if(t)t.focus({preventScroll:true})},0)}
+function closeCard(){if(C.ext){C.ext=null;C.guid=null;G.hot=null;$('card').hidden=true;$('card').className='pop';dockCard(false);renderExt();G.dirty=true;return}if(!C.guid&&$('card').hidden&&$('card').parentNode===document.body)return;const back=C.from,guid=C.guid,id=C.id;C.guid=null;C.id=null;S.guid=null;G.hot=null;$('card').hidden=true;$('card').className='pop';dockCard(false);renderGroups();paintAll();placePins();
  // focus goes back to where the card was opened from; the list is re-rendered, so look the row up again
- let t=back&&back.isConnected?back:null;if(!t&&guid)t=document.querySelector('#groups .it[data-guid="'+CSS.escape(guid)+'"]')||(id&&document.querySelector('#groups .grp[data-finding="'+CSS.escape(id)+'"] .grp-h'));if(t)t.focus({preventScroll:true})}
-function dockCard(on){const box=document.querySelector('#panel .findings');for(const el of box.children)if(el.id!=='card')el.hidden=on;if(on&&$('card').parentNode!==box)box.append($('card'));if(!on&&$('card').parentNode!==document.body)document.body.append($('card'))}
+ let t=back&&back.isConnected?back:null;if(!t&&id)t=document.querySelector('#groups .grp[data-finding="'+CSS.escape(id)+'"] .grp-h');if(t)t.focus({preventScroll:true})}
+function dockCard(on){const box=document.querySelector('#panel .findings');for(const el of box.children)if(el.id!=='card'&&el.id!=='grab')el.hidden=on;if(on&&$('card').parentNode!==box)box.append($('card'));if(!on&&$('card').parentNode!==document.body)document.body.append($('card'))}
 function setOf(id){return id?S.groups.get(id).guids:[]}
 function step(d){if(!C.id)return;const list=setOf(C.id),i=list.indexOf(C.guid),j=i+d;if(j<0||j>=list.length)return;const g=list[j];C.mode='idle';C.pv=null;C.err='';C.result=null;openCard(C.id,g,C.from);renderGroups();paintAll();focusElement(g)}
 function nextOpen(){for(const id of[C.id,...S.order.filter(x=>x!==C.id)]){const g=S.groups.get(id);if(!g)continue;const x=g.guids.find(v=>g.open.has(v)&&decision(id)==='open');if(x)return[id,x]}return null}
 function renderCard(){const card=$('card'),id=C.id,guid=C.guid;if(C.ext)return renderExtCard();if(!guid){card.hidden=true;return}
- const dock=CARD_MODE==='dock'&&innerWidth>760;card.className=(dock?'dock':'pop')+(C.full?' full':'');dockCard(dock);card.replaceChildren();
+ const dock=CARD_MODE==='dock'||PHONE();card.className=dock?'dock':'pop';dockCard(dock);card.replaceChildren();
  const e=S.byGuid.get(guid)||{};const head=h('div',{class:'chead'});
- if(innerWidth<=760)card.append(h('button',{class:'grab','aria-label':C.full?'Show less':'Show more',onclick:()=>{C.full=!C.full;renderCard()}}));
  if(dock)head.append(h('button',{class:'backl',text:'← Findings',onclick:closeCard}));
  if(id){const list=setOf(id),i=list.indexOf(guid);head.append(h('span',{class:'grow'}),h('button',{class:'ib','aria-label':'Previous',text:'‹',disabled:i<=0,onclick:()=>step(-1)}),h('span',{class:'pos',text:(i+1)+' of '+list.length}),h('button',{class:'ib','aria-label':'Next',text:'›',disabled:i>=list.length-1,onclick:()=>step(1)}))}
  else head.append(h('span',{class:'grow'}));
@@ -466,14 +480,14 @@ function renderCard(){const card=$('card'),id=C.id,guid=C.guid;if(C.ext)return r
  body.append(h('h3',{id:'cardTitle',tabindex:'-1',text:fixed?(FIXED_TITLE[id]||'Fixed'):problemOf(id,f)}),h('p',{class:'ident',text:identity(id,guid)}));
  const d=decision(id),dd=S.decisions[id]||{};
  if(!fixed&&dd.reopened)body.append(h('div',{class:'retnote'},h('b',{text:'Open again'}),h('p',{class:'note',text:'It was marked as not an issue'+(dd.note?': '+dd.note:'')+'. '+dd.reopened+'.'})));
- if(!fixed&&d!=='open'){const[t]=d==='clarify'&&S.waiting[id]?['Waiting for '+S.waiting[id]]:(DECISION[d]||[d]);body.append(h('div',{class:'decided'},h('span',{},h('b',{text:t}),dd.value?' · '+dd.value:'',' · all '+noun(g.guids.length),dd.delivery&&S.delivery&&dd.delivery<S.delivery.number?' · decided in delivery '+dd.delivery:''),h('button',{class:'link',text:'Change',onclick:()=>{setDecision(id,'open');renderCard()}})))}
+ if(!fixed&&d!=='open'){const[t]=d==='clarify'&&S.waiting[id]?['Waiting for '+S.waiting[id]]:(DECISION[d]||[d]);body.append(h('div',{class:'decided'},h('span',{},h('b',{text:t}),dd.value?' · '+dd.value:'',g.guids.length>1?' · all '+noun(g.guids.length):'',dd.delivery&&S.delivery&&dd.delivery<S.delivery.number?' · decided in delivery '+dd.delivery:''),h('button',{class:'link',text:'Change',onclick:()=>{setDecision(id,'open');renderCard()}})))}
  // S01: back again since the previous delivery
  if(!fixed&&isReturned(id,guid)){const ifcOnly=(dl(id).ifcOnly||[]).includes(guid),box=h('div',{class:'retnote'},h('b',{text:'Back since delivery '+S.delivery.previous}),
    ifcOnly?'The value was written only into the IFC of an earlier delivery, so the new export lost it. Fix it in the source model so it stays.':'This element was fixed in an earlier delivery and fails the rule again.');
   if(ifcOnly&&routeOf(id)!=='source')box.append(h('button',{class:'btn',text:'Add to source changes',onclick:()=>{setDecision(id,'accepted','',{route:'source'});toast('Added to the list of changes for the source model.');renderCard()}}));body.append(box)}
  const req=f.requirement||{};
- const facts=h('dl',{class:'facts'},h('dt',{text:human(pn)}),h('dd',{},fixed&&S.applied[id]?h('span',{class:'setval',text:S.applied[id]}):fixed?h('span',{class:'setval',text:'Set'}):h('span',{class:'notset',text:'Not set'})),
-  h('dt',{text:'Requirement'}),h('dd',{text:req.source==='ids'?String(req.reference).replace(/^(Client|Studio|Country) · /,'$1: '):(f.rule||f.title)}));
+ if(fixed&&S.applied[id])body.append(h('dl',{class:'facts'},h('dt',{text:human(pn)}),h('dd',{},h('span',{class:'setval',text:S.applied[id]}))));
+ const facts=h('p',{class:'rule'},'Rule: '+(req.source==='ids'?String(req.reference).replace(/^(Client|Studio|Country) · /,'$1: '):(f.rule||f.title)));
  body.append(facts);
  for(const r of S.replies.filter(r=>r.findingId===id&&!r.scope))body.append(h('div',{class:'reply'},h('b',{text:(r.author||'Colleague')+': '}),r.answer||'',r.comment?' — '+r.comment:''));
  if(C.mode==='result'&&C.result)body.append(resultSect());
@@ -491,16 +505,15 @@ function fixSect(){const g=S.groups.get(C.id),f=g.f,pn=propName(f),noun=nounFor(
  const inp=h('input',{class:'finput',id:'fixValue',type:'text',autocomplete:'off',value:C.value||f.fix.value||'','aria-describedby':'fixHint'});
  const pv=h('button',{class:'btn primary block',text:src?'Add '+noun(scopeCount())+' to source changes':'Preview for '+noun(scopeCount())});
  inp.addEventListener('input',()=>{C.value=inp.value;C.err=''});inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')pv.click()});
- pv.addEventListener('click',async()=>{C.value=inp.value.trim();if(!C.value){C.err='Enter the '+human(pn).toLowerCase()+' first.';renderCard();$('fixValue').focus();return}
-  if(src){setDecision(C.id,'accepted','',{route:'source',value:C.value});C.mode='idle';toast('Added to the list of changes for the source model. Download it from Export.');renderCard();return}
+ pv.addEventListener('click',async()=>{C.value=inp.value.trim();if(!C.value&&!src){C.err='Enter the '+human(pn).toLowerCase()+' first.';renderCard();$('fixValue').focus();return}
+  if(src){setDecision(C.id,'accepted','',{route:'source',...(C.value?{value:C.value}:{})});C.route='ifc';C.mode='idle';toast('Added to the list of changes for the source model. Download it from Export.');renderCard();return}
   pv.disabled=true;pv.textContent='Checking a copy of the model…';
-  try{C.pv=await post('/api/review/fix',{findingId:C.id,value:C.value,guids:scopeGuids(),apply:false});C.mode='preview';C.err=''}catch(e){C.err=e.message}renderCard()});
- const sect=h('div',{class:'sect'},h('h4',{text:'Fix'}),
-  h('div',{class:'scope',role:'group','aria-label':'Where to fix',style:'margin:0 0 12px'},h('button',{'aria-pressed':String(!src),text:'In this delivery',onclick:()=>{C.route='ifc';C.err='';renderCard()}}),h('button',{'aria-pressed':String(src),text:'In the source model',onclick:()=>{C.route='source';C.err='';renderCard()}})),
-  h('label',{class:'flabel',for:'fixValue',text:human(pn)}),inp,
-  h('p',{class:'note',id:'fixHint',text:src?'Goes into the list of changes for Archicad or Revit, and into the BCF. The next export is checked against it.':'Writes into a copy of the IFC for this delivery. Use the value from the fire-safety concept or the project brief.'}));
+  try{C.pv=await post('/api/review/fix',{findingId:C.id,value:C.value,guids:scopeGuids(),apply:false});C.mode='preview';C.err='';sheetTo('full')}catch(e){C.err=e.message}renderCard()});
+ const sect=h('div',{class:'sect fix'},src?h('h4',{text:'Fix in the source model'}):null,h('div',{class:'frow1'},h('label',{class:'flabel',for:'fixValue',text:human(pn)+(src?', if known':'')}),inp));
  if(g.open.size>1)sect.append(h('div',{class:'scope',role:'group','aria-label':'Write to'},h('button',{'aria-pressed':String(C.scope==='one'),text:'This '+(ROLE[C.id]||'element').toLowerCase(),onclick:()=>{C.scope='one';renderCard()}}),h('button',{'aria-pressed':String(C.scope==='all'),text:'All '+noun(g.open.size),onclick:()=>{C.scope='all';renderCard()}})));
- sect.append(pv);if(C.err)sect.append(h('p',{class:'err',role:'alert',text:C.err}));return sect}
+ if(src)pv.classList.remove('block');sect.append(src?h('div',{class:'actions'},h('button',{class:'btn',text:'Back',onclick:()=>{C.route='ifc';C.err='';renderCard()}}),pv):pv);
+ if(C.err)sect.append(h('p',{class:'err',role:'alert',text:C.err}));
+ sect.append(h('p',{class:'note',id:'fixHint',text:src?'Goes into the list of changes for Archicad or Revit. The next export is checked against it.':'A specialist approves the value before it is written into a copy of the IFC.'}));return sect}
 function approverOf(token){const r=S.replies.find(r=>r.approvalId===token);return r?(r.author||'the reviewer'):'the reviewer'}
 function previewSect(){const g=S.groups.get(C.id),pn=propName(g.f),ch=C.pv.changes||[],eff=C.pv.effect||{},res=((eff.finding||{}).resolved||[]).length,nw=(eff.new||[]).length,noun=nounFor(ch.map(c=>c.guid));
  // one row per level: identical element rows say nothing, the spread over the building does
@@ -516,7 +529,7 @@ function previewSect(){const g=S.groups.get(C.id),pn=propName(g.f),ch=C.pv.chang
   const write=h('button',{class:'btn primary',text:C.mode==='working'?'Writing…':'Write to '+noun(ch.length),disabled:C.mode==='working'});
   write.addEventListener('click',async()=>{C.mode='working';renderCard();
    try{const data=await post('/api/review/fix',{findingId:C.id,value:C.value,guids:scopeGuids(),apply:true,approvalId:C.pv.approvalId});S.changes++;S.exported=false;S.applied[C.id]=C.value;S.lastChange={id:C.id,count:data.changes.length};delete S.waiting[C.id];if(decision(C.id)==='clarify')setDecision(C.id,'open');
-    await runReview();const g2=S.groups.get(C.id);C.result={count:data.changes.length,noun:nounFor(data.changes.map(c=>c.guid))(data.changes.length),fixed:g2.guids.length-g2.open.size,total:g2.guids.length,value:C.value};C.mode='result';C.pv=null}
+    await runReview();const g2=S.groups.get(C.id);C.result={count:data.changes.length,noun:nounFor(data.changes.map(c=>c.guid))(data.changes.length),fixed:g2.guids.length-g2.open.size,total:g2.guids.length,value:C.value};C.mode='result';C.pv=null;sheetTo('half')}
    catch(e){C.mode='preview';C.err=e.status===409?'The model changed after this preview. Preview again.':e.message}renderCard()});
   sect.append(h('p',{class:'ok-note'},h('b',{text:'Approved by '+approverOf(C.pv.approvalId)}),' for exactly these elements and this value.'),h('div',{class:'actions'},back,write))}
  else if(C.pv.level==='coordinator'){const nm=h('input',{class:'finput',id:'coName',type:'text',autocomplete:'name',value:S.coordinator||''});nm.addEventListener('input',()=>{S.coordinator=nm.value;C.err=''});
@@ -547,10 +560,10 @@ function resultSect(){const r=C.result,sect=h('div',{class:'sect',role:'status'}
 function nextBtn(inline){const n=nextOpen();if(!n)return inline?h('span'):h('span');const[id,g]=n;const label=id===C.id?'Next: '+identityShort(g):'Next: '+shortOf(id,S.groups.get(id).f);
  const b=h('button',{class:'btn primary'+(inline?'':' block'),text:label,onclick:()=>{S.active=id;C.mode='idle';C.result=null;openCard(id,g,C.from);renderGroups();paintAll();focusElement(g)}});return b}
 function moreSect(){const g=S.groups.get(C.id),f=g.f,noun=nounFor(g.guids),n=g.guids.length,det=h('details',{class:'more'},h('summary',{text:f.fix?'Other ways':'Not fixing it here'}));
- det.append(h('button',{class:'opt',onclick:()=>{setDecision(C.id,'accepted','',{route:'source'});renderCard()}},h('b',{text:'Fix in the source model'}),h('span',{text:'All '+noun(n)+' stay open and go into the list of changes for the modeller.'})));
+ if(decision(C.id)!=='accepted'&&C.route!=='source')det.append(h('button',{class:'opt',onclick:()=>{if(f.fix){C.route='source';C.mode='idle';renderCard();$('fixValue').focus({preventScroll:true})}else{setDecision(C.id,'accepted','',{route:'source'});renderCard()}}},h('b',{text:'Fix in the source model'}),h('span',{text:(n===1?'It stays open and goes':'All '+noun(n)+' stay open and go')+' into the list of changes for the modeller.'})));
  if(f.fix)det.append(h('button',{class:'opt',onclick:()=>{C.mode='table';C.err='';renderCard()}},h('b',{text:'Send a table to a specialist'}),h('span',{text:'One row per '+noun(1).replace(/^1 /,'')+'. They fill in the values; you load the table back and check it before writing.'})));
- det.append(h('button',{class:'opt',onclick:()=>{C.mode='ask';renderCard()}},h('b',{text:'Ask a colleague'}),h('span',{text:'A page with these '+noun(n)+' and your question. The model stays on this computer.'})),
-  h('button',{class:'opt',onclick:()=>{C.mode='dismiss';renderCard()}},h('b',{text:'Mark as not an issue'}),h('span',{text:'Closes it for all '+noun(n)+'. Needs a reason.'})));return det}
+ det.append(h('button',{class:'opt',onclick:()=>{C.mode='ask';renderCard()}},h('b',{text:'Ask a colleague'}),h('span',{text:'A page with '+(n===1?'this element':'these '+noun(n))+' and your question. The model stays on this computer.'})),
+  h('button',{class:'opt',onclick:()=>{C.mode='dismiss';renderCard()}},h('b',{text:'Mark as not an issue'}),h('span',{text:(n===1?'Closes it.':'Closes it for all '+noun(n)+'.')+' Needs a reason.'})));return det}
 /* S02: a table of values for a specialist */
 function tableSect(){const g=S.groups.get(C.id),noun=nounFor(g.guids),n=g.open.size;const to=h('input',{class:'finput',id:'tbTo',type:'text',placeholder:'Fire engineer',value:C.to||''});to.addEventListener('input',()=>{C.to=to.value});
  const fmt=C.fmt||'xlsx';const save=h('button',{class:'btn primary',text:'Download table for '+noun(n)});
@@ -678,8 +691,8 @@ function extGroups(root){
   root.append(h('div',{class:'grp ext'},h('div',{class:'grp-h'},h('b',{text:plural(x.summary.topics,'issue','issues')}),h('span',{text:'From other tools'})),h('p',{class:'exttop',text:by}),
    h('ol',{class:'items'},shown.map((t,i)=>h('li',{},h('button',{class:'it','aria-current':String(C.ext&&C.ext.topic===t),onclick:()=>openExtCard(x,t)},h('span',{class:'n off',text:String(i+1)}),h('span',{text:t.title}),h('span',{class:'st',text:t.status?t.status.toLowerCase().replace(/_/g,' '):''}))))),
    x.topics.length>shown.length?h('button',{class:'more',text:'and '+(x.topics.length-shown.length)+' more',onclick:()=>{S.expanded.add(x.id);renderExt()}}):null))}}
-function openExtCard(item,topic){C={ext:{item,topic},guid:null,id:null,mode:'idle',from:document.activeElement,full:C.full};renderExtCard();renderExt();const f=(topic.found||[])[0];if(f)focusElement(f)}
-function renderExtCard(){const card=$('card'),{item,topic:t}=C.ext,dock=CARD_MODE==='dock'&&innerWidth>760;card.className=(dock?'dock':'pop')+(C.full?' full':'');dockCard(dock);card.replaceChildren();
+function openExtCard(item,topic){if(PHONE())sheetTo('half');S.guid=null;C={ext:{item,topic},guid:null,id:null,mode:'idle',from:document.activeElement};renderExtCard();renderExt();const f=(topic.found||[])[0];if(f)focusElement(f)}
+function renderExtCard(){const card=$('card'),{item,topic:t}=C.ext,dock=CARD_MODE==='dock'||PHONE();card.className=dock?'dock':'pop';dockCard(dock);card.replaceChildren();
  const head=h('div',{class:'chead'});if(dock)head.append(h('button',{class:'backl',text:'← Findings',onclick:closeCard}));head.append(h('span',{class:'grow'}));if(!dock)head.append(h('button',{class:'ib','aria-label':'Close',text:'×',onclick:closeCard}));
  const body=h('div',{class:'cbody'});card.append(head,body);const found=(t.found||[]).length;
  body.append(h('h3',{id:'cardTitle',tabindex:'-1',text:t.title}),h('p',{class:'ident',text:['BCF '+item.version,t.type,t.status].filter(Boolean).map(x=>x.replace(/_/g,' ').toLowerCase()).join(' · ')}),
@@ -814,17 +827,23 @@ function setupScene(){const o=G.origin;let box=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(
  S.storeyOf=new Map();for(const m of G.meshes){const e=S.byGuid.get(m.guid);let k=e&&e.storeyGuid?S.storeys.findIndex(s=>s.guid===e.storeyGuid):-1;
   if(k<0){k=0;for(let i=0;i<S.storeys.length;i++)if(m.b[2]>=S.storeys[i].z-0.3)k=i}S.storeyOf.set(m.guid,k)}
  const ground=Math.max(0,S.storeys.findIndex(s=>s.z+o[2]>-0.6));
- S.level=Math.min(Math.max(ground,0),Math.max(S.storeys.length-1,0));
+ S.ground=Math.min(Math.max(ground,0),Math.max(S.storeys.length-1,0));
  const short=S.storeys.every(s=>s.name.length<=3);
- $('levels').replaceChildren(...S.storeys.map((s,i)=>h('button',{'aria-pressed':String(i===S.level),title:s.name,text:short?s.name:(i<ground?(ground-i>1?'B'+(ground-i):'B'):(/roof|dach|top/i.test(s.name)?'R':String(i-ground))),onclick:()=>setLevel(i)})));
+ S.storeys.forEach((s,i)=>{s.label=short?s.name:(i<ground?(ground-i>1?'B'+(ground-i):'B'):(/roof|dach|top/i.test(s.name)?'R':String(i-ground)))});if(S.level===undefined)S.level=null;renderLevels();
  paintAll();if(!G.cam)G.cam=target(S.view);G.dirty=true}
-function setLevel(i){S.level=i;for(const[k,b]of[...$('levels').children].entries())b.setAttribute('aria-pressed',String(k===i));go(S.view)}
-function levelCut(){const s=S.storeys[S.level];return s?s.z+1.2:Infinity}
+/* one control for levels: it moves the model and says how many elements are open on each */
+function renderLevels(){const box=$('levels');if(!S.storeys.length){box.replaceChildren();return}const g=C.id&&S.groups.get(C.id),open=g?g.open:openSet(),all=g?g.guids:[...S.groups.values()].flatMap(x=>x.guids);
+ const mark=i=>{const n=[...open].filter(x=>i==null||S.storeyOf.get(x)===i).length;return n?h('small',{text:String(n)}):all.some(x=>i==null||S.storeyOf.get(x)===i)?h('small',{class:'ok',text:'✓'}):h('small',{})};
+ const btn=(i,text,title)=>{const m=mark(i);return h('button',{class:m.textContent?'':'none','aria-pressed':String(S.level===i&&S.mode!=='section'),title,'aria-label':title+(m.textContent?', '+(m.className?'done':m.textContent+' open'):''),onclick:()=>setLevel(i)},h('span',{text}),m)};
+ box.replaceChildren(btn(null,'All','All levels'),...S.storeys.map((s,i)=>btn(i,s.label,lvlName(s))));
+ const on=box.querySelector('[aria-pressed=true]');if(on&&box.scrollHeight>box.clientHeight+2)box.scrollTop=on.offsetTop-box.clientHeight/2+22}
+function setLevel(i){if(i!=null&&C.id&&openFinding(C.id,i))return;if(i!=null&&(C.id||C.ext))closeCard();S.level=i;if(S.mode==='section'||i==null)S.mode='3d';S.cutZ=null;go()}
+function levelCut(){const s=S.storeys[S.level];return s?(S.cutZ!=null?S.cutZ:s.z+1.2):Infinity}
 
 /* colours follow the review */
 function paintAll(){if(!G.meshes.length)return;const owner=new Map();for(const id of S.order){const g=S.groups.get(id);for(const x of g.guids)if(!owner.has(x))owner.set(x,id)}
  for(const m of G.meshes){const id=owner.get(m.guid);let c=m.base;
-  if(id){const st=itemState(id,m.guid);c=st==='fixed'?COL.ok:st==='dismissed'?m.base:st==='clarify'?COL.ask:(id===S.active?COL.red:COL.soft)}
+  if(id){const st=itemState(id,m.guid);c=st==='fixed'?COL.ok:st==='dismissed'?m.base:st==='clarify'?COL.ask:(!C.id||m.guid===S.guid?COL.red:C.id===id?COL.soft:m.base)}
   m.color=c}
  G.dirty=true}
 
@@ -838,29 +857,28 @@ function upv(az,el){const f=fwd(az,el),r=right(az);return[f[1]*r[2]-f[2]*r[1],f[
 function longAz(){const b=G.box;return(b[3]-b[0])>=(b[4]-b[1])?-Math.PI/2:0}
 function target(view){const b=G.box,la=longAz();let az=la-0.8,el=0.58,box=b.slice(),cut=Infinity,explode=0,sec=0;
  if(view==='cutaway'){el=0.78;cut=levelCut();box[5]=Math.min(b[5],cut)}
- if(view==='levels'){el=0.42;explode=1;box[5]=b[5]+gapZ()*(S.storeys.length-1)}
  if(view==='plan'){az=la;el=Math.PI/2-1e-4;cut=levelCut();const s=S.storeys[S.level];box[2]=s?s.z:b[2];box[5]=Math.min(b[5],cut)}
  if(view==='section'){az=la+0.32;el=0.2;sec=1}
  const f=fit(az,el,box);return{az,el,tx:f.tx,ty:f.ty,tz:f.tz,half:halfFor(f.w,f.h,1.12),cut,explode,sec}}
 function gapZ(){const n=S.storeys.length;if(n<2)return 0;return Math.max(2,0.9*(S.storeys[n-1].z-S.storeys[0].z)/(n-1))}
 // world half-height that shows a w x h half-extent inside the part of the window the panel leaves free
-function halfFor(w,hh,margin){const c=$('gl'),desk=innerWidth>760,fw=Math.max(120,c.clientWidth-(desk?$('panel').offsetWidth+36:0)),fh=Math.max(120,desk?c.clientHeight:c.clientHeight*0.42);
+function halfFor(w,hh,margin){const c=$('gl'),desk=innerWidth>760,fw=Math.max(120,c.clientWidth-(desk?$('panel').offsetWidth+36:76)),fh=Math.max(120,desk?c.clientHeight:freeBox().h-20);
  const s=Math.max(2*w/fw,2*hh/fh);return s*c.clientHeight/2*margin+0.5}
 let anim=null;
-function go(view,keepFocus){S.view=view;for(const b of $('views').children)b.setAttribute('aria-pressed',String(b.dataset.view===view));if(!G.cam||!G.box)return;
- const t=target(view);if(keepFocus&&S.guid){const m=G.byGuid.get(S.guid);if(m){Object.assign(t,{tx:(m.b[0]+m.b[3])/2,ty:(m.b[1]+m.b[4])/2,tz:Math.min((m.b[2]+m.b[5])/2,t.cut-0.5)})}}
- animateTo(t)}
+function go(){S.view=S.mode==='3d'?(S.level==null?'exterior':'cutaway'):S.mode;for(const b of $('views').children)b.setAttribute('aria-pressed',String(b.dataset.view===S.mode));renderLevels();if(!G.cam||!G.box)return;
+ if(S.guid&&S.view!=='exterior'&&S.view!=='section'&&S.storeyOf.get(S.guid)===S.level&&G.byGuid.has(S.guid))return frameElement(S.guid);animateTo(target(S.view))}
 function animateTo(t){const from={...G.cam},t0=performance.now(),dur=REDUCED?0:520;if(Math.abs(t.az-from.az)>Math.PI){from.az+=t.az>from.az?2*Math.PI:-2*Math.PI}
  const cut0=isFinite(from.cut)?from.cut:G.box[5]+2,cut1=isFinite(t.cut)?t.cut:G.box[5]+2;
  anim=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;for(const key of['az','el','tx','ty','tz','explode','sec'])G.cam[key]=from[key]+(t[key]-from[key])*e;
   G.cam.half=Math.exp(Math.log(from.half)+(Math.log(t.half)-Math.log(from.half))*e);const c=cut0+(cut1-cut0)*e;G.cam.cut=(k>=1&&!isFinite(t.cut))?Infinity:c;G.dirty=true;if(k>=1){anim=null;loadCutLines()}};G.dirty=true}
-function focusElement(guid){const m=G.byGuid.get(guid);if(!m||!G.cam)return;const k=S.storeyOf.get(guid);
- if((S.view==='cutaway'||S.view==='plan')&&k!=null&&k!==S.level){S.level=k;for(const[i,b]of[...$('levels').children].entries())b.setAttribute('aria-pressed',String(i===k))}
- const t=target(S.view);const cx=(m.b[0]+m.b[3])/2,cy=(m.b[1]+m.b[4])/2,cz=Math.min((m.b[2]+m.b[5])/2,(isFinite(t.cut)?t.cut:1e9)-0.4);
- Object.assign(t,{tx:cx,ty:cy,tz:cz+(t.explode?gapZ()*(S.storeyOf.get(guid)||0):0),half:Math.min(t.half,Math.max(9,Math.max(m.b[3]-m.b[0],m.b[4]-m.b[1],m.b[5]-m.b[2])*2.2))});animateTo(t)}
-function focusGroup(id){const g=S.groups.get(id);if(!g||!G.cam)return;const box=[1e9,1e9,1e9,-1e9,-1e9,-1e9];let n=0;for(const x of g.guids){const m=G.byGuid.get(x);if(!m)continue;n++;for(let i=0;i<3;i++){box[i]=Math.min(box[i],m.b[i]);box[i+3]=Math.max(box[i+3],m.b[i+3])}}
- if(!n)return;const t=target(S.view);if(S.view==='exterior'||S.view==='levels'){animateTo(t);return}const f=fit(t.az,t.el,box);Object.assign(t,{tx:f.tx,ty:f.ty,tz:Math.min(f.tz,(isFinite(t.cut)?t.cut:1e9)-0.5),half:Math.max(8,Math.min(t.half,halfFor(f.w,f.h,1.4)+2))});animateTo(t)}
-$('views').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(b)go(b.dataset.view)});
+/* the model answers "where": cut at the level of the element, with enough of the surroundings to recognise the place */
+function focusElement(guid){if(!G.cam)return;const k=S.storeyOf.get(guid),m=G.byGuid.get(guid);G.hot=m?guid:null;if(S.mode==='section')S.mode='3d';
+ if(k!=null&&S.storeys[k]){const s=S.storeys[k];S.level=k;S.cutZ=m&&m.b[2]>s.z+0.9?Math.min(m.b[2]+0.6,Math.max(s.top,m.b[2]+0.1)):null}
+ S.view=S.mode==='plan'?'plan':(S.level==null?'exterior':'cutaway');for(const b of $('views').children)b.setAttribute('aria-pressed',String(b.dataset.view===S.mode));renderLevels();
+ if(m)frameElement(guid);else animateTo(target(S.view))}
+function frameElement(guid){const m=G.byGuid.get(guid),t=target(S.view),size=Math.max(m.b[3]-m.b[0],m.b[4]-m.b[1],m.b[5]-m.b[2]),near=Math.max(7,size*1.1);
+ Object.assign(t,{tx:(m.b[0]+m.b[3])/2,ty:(m.b[1]+m.b[4])/2,tz:Math.min((m.b[2]+m.b[5])/2,(isFinite(t.cut)?t.cut:1e9)-0.4),half:Math.min(t.half,halfFor(near,near*0.8,1.05))});animateTo(t)}
+$('views').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;S.mode=b.dataset.view;if(S.mode==='section')S.level=null;else if(S.level==null&&(S.guid||S.mode==='plan')){const k=S.guid?S.storeyOf.get(S.guid):null;S.level=k!=null?k:S.ground}go()});
 
 /* section lines through the cut level, from the IFC triangles */
 async function loadCutLines(){const c=G.cam;if(!c||!isFinite(c.cut)||c.explode>0.01){G.cutLines=null;G.dirty=true;return}const z=c.cut+G.origin[2],key=z.toFixed(3);if(key===G.secKey)return;G.secKey=key;
@@ -871,7 +889,7 @@ async function loadCutLines(){const c=G.cam;if(!c||!isFinite(c.cut)||c.explode>0
 /* drawing */
 function resize(){const c=$('gl'),r=Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.round(c.clientWidth*r)),hh=Math.max(1,Math.round(c.clientHeight*r));if(c.width!==w||c.height!==hh){c.width=w;c.height=hh;G.dirty=true}}
 function matrices(){const c=G.cam,cv=$('gl'),asp=cv.clientWidth/Math.max(1,cv.clientHeight),f=fwd(c.az,c.el),R=right(c.az),U=upv(c.az,c.el),half=c.half;
- const pw=innerWidth>760?($('panel').offsetWidth+36):0,shiftX=pw/2/Math.max(1,cv.clientWidth)*2*half*asp,shiftY=innerWidth>760?0:-cv.clientHeight*0.25/Math.max(1,cv.clientHeight)*2*half;
+ const pw=innerWidth>760?($('panel').offsetWidth+36):0,shiftX=pw/2/Math.max(1,cv.clientWidth)*2*half*asp,shiftY=innerWidth>760?0:-(0.5-freeBox().mid/Math.max(1,cv.clientHeight))*2*half;
  const t=[c.tx,c.ty,c.tz],D=4000,e=[t[0]+f[0]*D/2,t[1]+f[1]*D/2,t[2]+f[2]*D/2];
  const l=-half*asp+shiftX,r=half*asp+shiftX,b=-half+shiftY,tp=half+shiftY,n=1,fa=D;
  const V=[R[0],U[0],f[0],0,R[1],U[1],f[1],0,R[2],U[2],f[2],0,-(R[0]*e[0]+R[1]*e[1]+R[2]*e[2]),-(U[0]*e[0]+U[1]*e[1]+U[2]*e[2]),-(f[0]*e[0]+f[1]*e[1]+f[2]*e[2]),1];
@@ -892,6 +910,7 @@ function draw(pick,size){const gl=G.gl,p=G.prog,c=G.cam;resize();const cv=gl.can
  gl.uniform1f(p.A,c.el>1.4?.62:.44);gl.uniform3fv(p.C,COL.edge);
  for(const m of G.meshes){if(!m.eb||Math.max(m.b[3]-m.b[0],m.b[4]-m.b[1])>400)continue;gl.uniform3f(p.shift,0,0,shiftOf(m));gl.bindBuffer(gl.ARRAY_BUFFER,m.eb);gl.vertexAttribPointer(p.pos,3,gl.FLOAT,false,12,0);gl.drawArrays(gl.LINES,0,m.en)}
  if(G.cutLines&&isFinite(c.cut)&&Math.abs(G.cutZ-c.cut)<0.01&&c.explode<0.01){gl.uniform3f(p.shift,0,0,0);gl.uniform1f(p.cut,1e9);gl.uniform1f(p.A,.95);gl.uniform3fv(p.C,COL.cut);gl.disable(gl.DEPTH_TEST);gl.bindBuffer(gl.ARRAY_BUFFER,G.cutLines);gl.vertexAttribPointer(p.pos,3,gl.FLOAT,false,12,0);gl.drawArrays(gl.LINES,0,G.cutCount);gl.enable(gl.DEPTH_TEST)}
+ const hot=G.hot&&G.byGuid.get(G.hot);if(hot){/* the chosen element stays visible through whatever is in front of it */gl.uniform3f(p.shift,0,0,0);gl.uniform1f(p.cut,isFinite(c.cut)?c.cut:1e9);gl.uniform1f(p.A,.8);gl.uniform3fv(p.C,hot.color===hot.base?COL.red:hot.color);gl.disable(gl.DEPTH_TEST);gl.bindBuffer(gl.ARRAY_BUFFER,hot.vb);gl.vertexAttribPointer(p.pos,3,gl.FLOAT,false,24,0);gl.drawArrays(gl.TRIANGLES,0,hot.n);gl.enable(gl.DEPTH_TEST)}
  gl.depthMask(true);gl.disable(gl.BLEND);gl.enableVertexAttribArray(p.nor)}
 function frame(now){if(anim)anim(now);if(G.dirty&&G.gl&&G.cam&&!$('stage').hidden){G.dirty=false;draw(false);placePins();placeCard();if(G.skipVis){G.skipVis=false}else{clearTimeout(G.vt);G.vt=setTimeout(()=>{if(!anim&&!G.dragging){visibleIds();placePins()}},140)}}requestAnimationFrame(frame)}
 function visibleIds(){const gl=G.gl;if(!gl||!G.cam)return;const cv=gl.canvas,w=Math.max(1,cv.width>>2),hh=Math.max(1,cv.height>>2);
@@ -908,12 +927,39 @@ function project(x,y,z){const M=G.M;if(!M)return null;const cx=M[0]*x+M[4]*y+M[8
 function visibleTop(m){const c=G.cam,s=shiftOf(m);if(isFinite(c.cut)&&m.b[2]>c.cut)return null;if(c.sec>0.5){const sp=secPlane(),cx=(m.b[0]+m.b[3])/2,cy=(m.b[1]+m.b[4])/2;if(sp[0]*cx+sp[1]*cy>sp[3])return null}
  return[(m.b[0]+m.b[3])/2,(m.b[1]+m.b[4])/2,Math.min(m.b[5],isFinite(c.cut)?c.cut:1e9)+s]}
 function anchorPx(guid){const m=G.byGuid.get(guid);if(!m||!G.cam)return null;const t=visibleTop(m);return t?project(...t):null}
-function placePins(){const root=$('pins');if(!G.cam||!S.active||!S.groups.has(S.active)){root.replaceChildren();return}const g=S.groups.get(S.active),kids=[];
- const pw=innerWidth>760?$('panel').getBoundingClientRect().left:innerWidth;
- for(const guid of g.guids.slice(0,60)){const mm=G.byGuid.get(guid);if(G.visible&&G.cam.el<1.4&&mm&&!G.visible.has(mm.id)&&guid!==S.guid)continue;const p=anchorPx(guid);if(!p||p[0]<8||p[0]>pw-8||p[1]<60||p[1]>innerHeight-8)continue;const st=itemState(S.active,guid);if(st==='dismissed')continue;
-  const b=h('button',{class:'pin'+(st==='fixed'?' ok':st==='clarify'?' ask':'')+(S.guid===guid?' on':''),style:'left:'+p[0].toFixed(1)+'px;top:'+p[1].toFixed(1)+'px','aria-label':labelFor(S.active,guid)+', '+STATE_TEXT[st],text:String(g.guids.indexOf(guid)+1),
-   onclick:()=>{openCard(S.active,guid);renderGroups()}});kids.push(b)}
+function placePins(){const root=$('pins');if(!G.cam||!S.groups.size||C.ext){root.replaceChildren();return}const one=C.id&&S.groups.has(C.id),kids=[];
+ const desk=innerWidth>760,pw=desk?$('panel').getBoundingClientRect().left:innerWidth,low=desk?innerHeight-8:innerHeight-(G.sheet||0)-8;
+ // in the list: every open element that can be seen; in a finding: its elements, numbered like the card
+ const items=one?S.groups.get(C.id).guids.map((x,i)=>[C.id,x,i]):S.order.flatMap(id=>[...S.groups.get(id).open].map(x=>[id,x,-1])),had=new Set();
+ for(const[id,guid,i]of items){if(kids.length>=60)break;if(had.has(guid))continue;const mm=G.byGuid.get(guid),mine=guid===S.guid;if(!mm)continue;if(S.level!=null&&S.storeyOf.get(guid)!==S.level)continue;
+  if(G.visible&&G.cam.el<1.4&&!G.visible.has(mm.id)&&!mine)continue;const p=anchorPx(guid);if(!p||p[0]<8||p[0]>pw-8||p[1]<60||p[1]>low)continue;const st=itemState(id,guid);if(st==='dismissed')continue;had.add(guid);
+  kids.push(h('button',{class:'pin'+(one?'':' dot')+(st==='fixed'?' ok':st==='clarify'?' ask':'')+(mine?' on':''),style:'left:'+p[0].toFixed(1)+'px;top:'+p[1].toFixed(1)+'px','aria-label':labelFor(id,guid)+', '+STATE_TEXT[st],text:one?String(i+1):'',
+   onclick:()=>{S.active=id;openCard(id,guid);renderGroups();paintAll();focusElement(guid)}}))}
  root.replaceChildren(...kids)}
+
+/* phone: one sheet with three heights. It follows the finger; from a card a swipe down goes back to the list */
+const PHONE=()=>innerWidth<=760;
+function sheetSizes(){const H=innerHeight;return{peek:84,half:Math.round(Math.max(300,Math.min(H*.5,420))),full:H-56}}
+function sheetSet(px){G.sheet=px;$('panel').style.setProperty('--sheet',px+'px');G.dirty=true}
+function freeBox(){const H=innerHeight,top=64,bottom=H-Math.min(G.sheet||H*.5,sheetSizes().half)-(PHONE()?16:0);return{h:Math.max(120,bottom-top),mid:(top+Math.max(top+120,bottom))/2}}
+let sheetAt='half',sheetRun=0;
+function sheetTo(at){if(!PHONE())return;sheetAt=at;const p=$('panel');for(const k of['peek','full'])p.classList.toggle(k,k===at);const from=G.sheet||0,to=sheetSizes()[at],run=++sheetRun,t0=performance.now(),dur=REDUCED||!from?0:240;
+ $('grab').setAttribute('aria-expanded',String(at!=='peek'));
+ const tick=now=>{if(run!==sheetRun)return;const k=dur?Math.min(1,Math.max(0,(now-t0)/dur)):1,e=1-Math.pow(1-k,3);sheetSet(from+(to-from)*e);if(k<1)requestAnimationFrame(tick);else if(at!=='full'&&G.fitAt!==at&&G.cam&&!G.touched){G.fitAt=at;if(S.guid&&S.level!=null&&G.byGuid.has(S.guid))frameElement(S.guid);else animateTo(target(S.view))}};tick(t0)}
+addEventListener('resize',()=>{if(PHONE())sheetTo(sheetAt);else{G.sheet=0;$('panel').classList.remove('peek','full')}if(C.guid&&G.cam)renderCard()});
+$('grab').addEventListener('click',()=>sheetTo(sheetAt==='half'?'full':'half'));
+(()=>{const box=document.querySelector('#panel .findings');let g=null;
+ box.addEventListener('touchstart',e=>{if(!PHONE()||e.touches.length!==1){g=null;return}const t=e.touches[0],sc=e.target.closest('#groups,.cbody');g={x:t.clientX,y:t.clientY,h:G.sheet,sc,on:null,last:t.clientY,at:e.timeStamp,v:0}},{passive:true});
+ box.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dy=t.clientY-g.y,dx=t.clientX-g.x;
+  if(g.on===null){if(Math.hypot(dx,dy)<6)return;const vertical=Math.abs(dy)>Math.abs(dx);
+   g.on=vertical&&(!g.sc||(dy>0?g.sc.scrollTop<=0:sheetAt!=='full'));if(!g.on){g=null;return}sheetRun++;g.y=t.clientY;g.last=t.clientY}
+  if(e.cancelable)e.preventDefault();const dt=Math.max(1,e.timeStamp-g.at);g.v=.6*g.v+.4*(t.clientY-g.last)/dt;g.last=t.clientY;g.at=e.timeStamp;const z=sheetSizes();sheetSet(Math.max(64,Math.min(z.full,g.h-(t.clientY-g.y))))},{passive:false});
+ const end=()=>{if(!g||!g.on){g=null;return}const z=sheetSizes(),v=g.v,px=G.sheet-v*160,order=['peek','half','full'];g=null;
+  const to=order.reduce((a,b)=>Math.abs(z[b]-px)<Math.abs(z[a]-px)?b:a);
+  if(to==='peek'&&(C.guid||C.ext)){closeCard();sheetTo('half');return}sheetTo(to)};
+ box.addEventListener('touchend',end);box.addEventListener('touchcancel',end);
+ box.addEventListener('focusin',e=>{if(PHONE()&&e.target.matches('input:not([type=checkbox]),textarea'))sheetTo('full')})})();
+if(PHONE())sheetTo('half');
 
 /* turning, zooming, picking */
 (()=>{const c=$('gl');let down=null,pts=new Map(),pinch=null;
