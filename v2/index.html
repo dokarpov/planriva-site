@@ -130,6 +130,7 @@ details.more summary:hover,details.det summary:hover{color:var(--ink)}
 #start{position:fixed;inset:0;display:grid;place-items:center;padding:24px;z-index:4}
 .start{width:min(460px,100%)}.start h1{margin:0 0 6px;font-size:40px;line-height:1.05;font-weight:600;letter-spacing:-.04em}.start>p{margin:0 0 20px;color:var(--muted);font-size:16px}
 .drop{display:grid;justify-items:center;gap:8px;padding:34px 20px;border:1.5px dashed var(--control);border-radius:20px;background:var(--surface);text-align:center}
+#pick{min-height:44px}
 .drop.over{border-color:var(--ink);background:#fff}.drop small{color:var(--muted);font-size:12px}
 .steps{list-style:none;margin:18px 0 0;padding:0;font-size:13px;color:var(--muted)}.steps li{padding:3px 0 3px 22px;position:relative}
 .steps li::before{content:"";position:absolute;left:4px;top:9px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--rule)}
@@ -264,8 +265,8 @@ details.more summary:hover,details.det summary:hover{color:var(--ink)}
 <div class="top"><span class="brand">planriva</span>
  <div style="position:relative"><button id="fileChip" class="chip" hidden aria-haspopup="menu" aria-expanded="false"><b id="fileName"></b><span id="fileMeta"></span></button>
   <div id="fileMenu" class="menu" role="menu" hidden>
-   <button id="mOpen" role="menuitem">Open another model</button>
-   <button id="mAny" role="menuitem">Add a file from the team<small>An answer, a filled table, client rules or issues</small></button>
+   <button id="mOpen" role="menuitem">Open next sample model</button>
+   <button id="mAny" role="menuitem">Add a sample team file<small>An answer, a filled table, client rules or issues</small></button>
    <button id="mReq" role="menuitem">Find requirements in a document</button>
    <div id="mCheck" class="mline" hidden></div>
    <hr><button id="mProf" role="menuitem">Project rules</button>
@@ -275,11 +276,11 @@ details.more summary:hover,details.det summary:hover{color:var(--ink)}
 </div>
 
 <section id="start"><div class="start">
- <h1>Open an IFC model</h1>
- <p>Planriva reads the file on this computer, checks it and shows what needs a decision. Your file is never changed.</p>
- <div id="drop" class="drop"><button id="pick" class="btn primary" data-pr-icon="open">Choose IFC file</button><span>or drop it here</span><small>IFC2x3, IFC4 and IFC4.3 · up to 300 MB</small></div>
+ <h1>Review a sample IFC model</h1>
+ <p>Explore a recorded IFC review with a sample building. Your own files are not processed in this demo.</p>
+ <div id="drop" class="drop"><button id="pick" class="btn primary" data-pr-icon="open">Open sample model</button><small>Klassiqua Office · Interactive demo</small></div>
  <ol id="steps" class="steps" hidden><li id="stRead">Reading the file</li><li id="stCheck">Checking against the rules</li><li id="stGeo">Building the 3D view</li></ol>
- <div id="loadErr" hidden></div>
+ <div id="loadErr" role="alert" hidden></div>
 </div></section>
 <input id="file" type="file" accept=".ifc,.IFC" hidden><input id="anyFile" type="file" accept=".json,.xlsx,.csv,.ids,.xml,.bcf,.bcfzip,.pdf,.txt,.md" hidden><input id="idsFile" type="file" accept=".ids,.xml" hidden><input id="replyFile" type="file" accept=".json,.bcf,.bcfzip" hidden>
 <input id="tableFile" type="file" accept=".xlsx,.csv" hidden><input id="extFile" type="file" accept=".bcf,.bcfzip" hidden><input id="reqFile" type="file" accept=".pdf,.txt,.md" hidden>
@@ -624,7 +625,8 @@ $('exportBtn').addEventListener('click',openExport);$('exClose').addEventListene
 /* ---------- file menu ---------- */
 function menu(on){$('fileMenu').hidden=!on;$('fileChip').setAttribute('aria-expanded',String(on))}
 $('fileChip').addEventListener('click',e=>{e.stopPropagation();menu($('fileMenu').hidden)});document.addEventListener('click',e=>{if(!$('fileMenu').contains(e.target))menu(false)});
-$('mOpen').addEventListener('click',()=>{menu(false);$('file').click()});$('pick').addEventListener('click',()=>$('file').click());
+function openSample(){try{if(!$('gl').getContext('webgl',{antialias:true,preserveDrawingBuffer:true}))throw Error('WebGL unavailable')}catch(_){showErr('3D preview needs WebGL. Open this demo in a browser with WebGL enabled, then try again.');return}$('loadErr').hidden=true;$('file').click()}
+$('mOpen').addEventListener('click',()=>{menu(false);openSample()});$('pick').addEventListener('click',openSample);
 $('file').addEventListener('change',()=>openFile($('file').files[0]));
 $('mUndo').addEventListener('click',()=>{menu(false);undo()});
 $('mAny').addEventListener('click',()=>{menu(false);$('anyFile').click()});
@@ -768,8 +770,7 @@ $('reqFile').addEventListener('change',async()=>{const file=$('reqFile').files[0
  const title=($('rqName')&&$('rqName').value.trim())||file.name.replace(/\.[^.]+$/,'')||'Requirements';
  try{const st=await api('/api/requirements/document',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Planriva-Title':encodeURIComponent(title)},body:file});renderReq(st)}
  catch(e){toast('Not read: '+e.message,{bad:true})}finally{$('reqFile').value=''}});
-const drop=$('drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
-drop.addEventListener('drop',e=>addFile(e.dataTransfer.files[0]));window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files[0]&&S.model)addFile(e.dataTransfer.files[0])});
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>{e.preventDefault();if(!e.dataTransfer.files.length)return;const msg='Use the sample file controls. This demo does not process your own files.';if($('start').hidden)toast(msg,{bad:true});else showErr(msg)});
 window.addEventListener('beforeunload',e=>{if(S.model&&!S.exported){e.preventDefault();e.returnValue=''}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const d of['tableDlg','reqDlg','profDlg','covDlg','delDlg'])if(!$(d).hidden){$(d).hidden=true;return}if(!$('exportDlg').hidden){$('exportDlg').hidden=true;return}if(!$('fileMenu').hidden){menu(false);return}if(!$('card').hidden)closeCard()});
 
